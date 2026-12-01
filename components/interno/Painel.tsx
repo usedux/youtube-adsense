@@ -12,6 +12,8 @@ function data(iso: string) {
 const corStatus = (s: string) => ({ "Acesso confirmado": "g", "Proposta enviada": "g", "Convite recebido": "", "Sem acesso": "r" } as Record<string, string>)[s] ?? "m";
 const corResultado = (r: string) => (r === "Aprovado" ? "g" : r === "Reprovado" ? "r" : "a");
 
+type Manual = { tipo: "network" | "canais"; alvo: string; contato: string; email: string; status: Status; nota: string; erro: string };
+
 type Form = { alvo: string; tipo: string; itens: Partial<Record<ItemTesteKey, EstadoItem>>; nota: string; solicitacaoId: string | null; erro: string };
 
 type Props = { solicitacoes: Solicitacao[]; testes: Teste[]; eventos: Evento[]; usuario: string; bancoEmMemoria: boolean; avisoEmail: boolean };
@@ -23,6 +25,7 @@ export function Painel({ solicitacoes, testes, eventos, usuario, bancoEmMemoria,
   const [sel, setSel] = useState<string | null>(solicitacoes[0]?.id ?? null);
   const [form, setForm] = useState<Form | null>(null);
   const [salvando, setSalvando] = useState(false);
+  const [manual, setManual] = useState<Manual | null>(null);
   const [, startTransition] = useTransition();
   const s = solicitacoes.find((x) => x.id === sel);
   const historico = s ? eventos.filter((e) => e.solicitacaoId === s.id) : [];
@@ -44,6 +47,18 @@ export function Painel({ solicitacoes, testes, eventos, usuario, bancoEmMemoria,
       return setForm({ ...form, erro: d.erro || "Não foi possível salvar. Tente de novo." });
     }
     setForm(null);
+    startTransition(() => router.refresh());
+  }
+
+  async function salvarManual() {
+    if (!manual) return;
+    setSalvando(true);
+    const r = await fetch("/api/interno/solicitacoes", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(manual) });
+    setSalvando(false);
+    const d = (await r.json().catch(() => ({}))) as { id?: string; erro?: string };
+    if (!r.ok) return setManual({ ...manual, erro: d.erro || "Não foi possível salvar." });
+    setManual(null);
+    if (d.id) setSel(d.id);
     startTransition(() => router.refresh());
   }
 
@@ -188,7 +203,45 @@ export function Painel({ solicitacoes, testes, eventos, usuario, bancoEmMemoria,
 
       <div className="grid2">
         <div className="card" style={{ gap: 10 }}>
-          <div className="lbl">Envios do formulário · {solicitacoes.length}</div>
+          <div className="ph-head" style={{ alignItems: "center" }}>
+            <div className="lbl">Envios e acessos · {solicitacoes.length}</div>
+            {!manual && <button className="link" type="button" onClick={() => setManual({ tipo: "network", alvo: "", contato: "", email: "", status: "Acesso confirmado", nota: "", erro: "" })}>+ Adicionar sem formulário</button>}
+          </div>
+          {manual && (
+            <div className="test" style={{ borderColor: "var(--lime)" }}>
+              <div className="lbl" style={{ color: "var(--lime)" }}>Adicionar à lista (não envia e-mail)</div>
+              <div className="field">
+                <label className="lbl" htmlFor="mtipo">Tipo</label>
+                <div className="inp"><select id="mtipo" value={manual.tipo} onChange={(e) => setManual({ ...manual, tipo: e.target.value as Manual["tipo"] })}><option value="network">Network</option><option value="canais">Canal</option></select></div>
+              </div>
+              <div className="field">
+                <label className="lbl" htmlFor="malvo">{manual.tipo === "network" ? "Network" : "Canal"}</label>
+                <div className="inp"><input id="malvo" value={manual.alvo} onChange={(e) => setManual({ ...manual, alvo: e.target.value })} /></div>
+              </div>
+              <div className="field">
+                <label className="lbl" htmlFor="mcontato">Contato (opcional)</label>
+                <div className="inp"><input id="mcontato" value={manual.contato} onChange={(e) => setManual({ ...manual, contato: e.target.value })} /></div>
+              </div>
+              <div className="field">
+                <label className="lbl" htmlFor="memail">E-mail do contato (opcional)</label>
+                <div className="inp"><input id="memail" value={manual.email} onChange={(e) => setManual({ ...manual, email: e.target.value })} /></div>
+              </div>
+              <div className="field">
+                <label className="lbl" htmlFor="mstatus">Status</label>
+                <div className="inp"><select id="mstatus" value={manual.status} onChange={(e) => setManual({ ...manual, status: e.target.value as Status })}>{STATUS.map((x) => <option key={x}>{x}</option>)}</select></div>
+              </div>
+              <div className="field">
+                <label className="lbl" htmlFor="mnota">Observação</label>
+                <textarea className="ta" id="mnota" value={manual.nota} onChange={(e) => setManual({ ...manual, nota: e.target.value })} />
+              </div>
+              <div className="btns">
+                <span style={{ flex: 1 }} />
+                <button className="btn t" type="button" onClick={() => setManual(null)}>Cancelar</button>
+                <button className="btn p" type="button" onClick={salvarManual} disabled={salvando || !manual.alvo.trim()}>{salvando ? "Salvando…" : "Adicionar"}</button>
+              </div>
+              {manual.erro && <div className="err">{manual.erro}</div>}
+            </div>
+          )}
           {solicitacoes.length ? (
             <div className="scroll">
               <table className="tbl">
@@ -199,7 +252,7 @@ export function Painel({ solicitacoes, testes, eventos, usuario, bancoEmMemoria,
                   {solicitacoes.map((x) => (
                     <tr key={x.id} className={`row${x.id === sel ? " sel" : ""}`} onClick={() => setSel(x.id)}>
                       <td className="mono">{x.protocolo}</td>
-                      <td><b>{x.nome}</b><br /><span className="small">{x.empresa}</span></td>
+                      <td><b>{x.nome}</b><br /><span className="small">{x.ref === "manual" ? "Sem formulário" : x.empresa}</span></td>
                       <td>{x.tipo === "network" ? `${x.network} (network)` : x.canais.map((c) => c.nome).join(", ")}</td>
                       <td className="mono">{data(x.criadoEm)}</td>
                       <td><span className={`chip ${corStatus(x.status)}`}>{x.status}</span></td>
