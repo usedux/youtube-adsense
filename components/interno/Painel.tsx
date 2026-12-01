@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { IconInfo, IconWarn, VAULT } from "../icons";
-import { ITENS_TESTE, STATUS, resultadoDe, type EstadoItem, type ItemTesteKey, type Solicitacao, type Status, type Teste } from "@/lib/types";
+import { ITENS_TESTE, STATUS, resultadoDe, type EstadoItem, type ItemTesteKey, type Evento, type Solicitacao, type Status, type Teste } from "@/lib/types";
 
 function data(iso: string) {
   const d = new Date(iso);
@@ -14,13 +14,19 @@ const corResultado = (r: string) => (r === "Aprovado" ? "g" : r === "Reprovado" 
 
 type Form = { alvo: string; tipo: string; itens: Partial<Record<ItemTesteKey, EstadoItem>>; nota: string; solicitacaoId: string | null; erro: string };
 
-export function Painel({ solicitacoes, testes, bancoEmMemoria }: { solicitacoes: Solicitacao[]; testes: Teste[]; bancoEmMemoria: boolean }) {
+type Props = { solicitacoes: Solicitacao[]; testes: Teste[]; eventos: Evento[]; usuario: string; bancoEmMemoria: boolean; avisoEmail: boolean };
+
+const ROTULO_EVENTO: Record<string, string> = { novo_envio: "Envio", status: "Status", teste: "Teste", aviso_email: "E-mail" };
+
+export function Painel({ solicitacoes, testes, eventos, usuario, bancoEmMemoria, avisoEmail }: Props) {
   const router = useRouter();
   const [sel, setSel] = useState<string | null>(solicitacoes[0]?.id ?? null);
   const [form, setForm] = useState<Form | null>(null);
   const [salvando, setSalvando] = useState(false);
   const [, startTransition] = useTransition();
   const s = solicitacoes.find((x) => x.id === sel);
+  const historico = s ? eventos.filter((e) => e.solicitacaoId === s.id) : [];
+  const contagem = STATUS.map((st) => [st, solicitacoes.filter((x) => x.status === st).length] as const).filter(([, n]) => n > 0);
 
   async function mudarStatus(id: string, status: Status) {
     await fetch("/api/interno/status", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id, status }) });
@@ -60,11 +66,25 @@ export function Painel({ solicitacoes, testes, bancoEmMemoria }: { solicitacoes:
       <div className="ph-head">
         <div>
           <div className="eyebrow">Somente equipe DUX</div>
-          <h1>Painel interno</h1>
-          <p className="p">Envios do formulário e testes de acesso do {VAULT}.</p>
+          <h1>Área administrativa</h1>
+          <p className="p">Envios do formulário, status de cada acesso e testes do {VAULT}.</p>
         </div>
-        <form method="post" action="/api/interno/logout"><button className="btn s" type="submit">Sair</button></form>
+        <div className="btns">
+          <span className="small" style={{ fontFamily: "var(--f-mono)" }}>{usuario}</span>
+          <form method="post" action="/api/auth/logout"><button className="btn s" type="submit">Sair</button></form>
+        </div>
       </div>
+
+      {contagem.length > 0 && (
+        <div className="chips">
+          <span className="chip m">Total · {solicitacoes.length}</span>
+          {contagem.map(([st, n]) => <span key={st} className={`chip ${corStatus(st)}`}>{st} · {n}</span>)}
+        </div>
+      )}
+
+      {!avisoEmail && (
+        <div className="note warn"><IconWarn /><span>Avisos por e-mail desligados: configure RESEND_API_KEY na Vercel para receber um e-mail a cada novo acesso concedido.</span></div>
+      )}
 
       {bancoEmMemoria && (
         <div className="note warn"><IconWarn /><span>Banco em memória: DATABASE_URL não está configurada. Os dados somem quando o servidor reinicia.</span></div>
@@ -232,6 +252,19 @@ export function Painel({ solicitacoes, testes, bancoEmMemoria }: { solicitacoes:
                 {s.statusAtualizadoEm && <span className="hint">Atualizado em {data(s.statusAtualizadoEm)}</span>}
               </div>
               <div className="btns"><button className="btn p" type="button" onClick={() => testarSolicitacao(s)}>Registrar teste de acesso</button></div>
+              <div className="lbl">Histórico</div>
+              {historico.length ? (
+                <div>
+                  {historico.map((e) => (
+                    <div className="kv" key={e.id}>
+                      <span className="small" style={{ fontFamily: "var(--f-mono)" }}>{data(e.criadoEm)} · {ROTULO_EVENTO[e.tipo] ?? e.tipo}</span>
+                      <span style={{ fontFamily: "var(--f-body)", fontWeight: 500 }}>{e.descricao}{e.autor ? <span className="small"> · {e.autor}</span> : null}</span>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <div className="empty">Sem eventos registrados para este envio.</div>
+              )}
             </>
           ) : (
             <div className="empty"><IconInfo /> Selecione um envio para ver os detalhes.</div>

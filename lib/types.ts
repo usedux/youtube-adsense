@@ -76,3 +76,13 @@ export function resultadoDe(itens: Record<string, EstadoItem>): ResultadoTeste {
   if (v.every((x) => x === "ok")) return "Aprovado";
   return "Pendente";
 }
+
+/** Histórico de cada envio: criação, mudanças de status, testes e avisos por e-mail. */
+export type TipoEvento = "novo_envio" | "status" | "teste" | "aviso_email";
+export type NovoEvento = {
+  solicitacaoId?: string | null;
+  tipo: TipoEvento;
+  descricao: string;
+  autor?: string | null;
+};
+export type Evento = NovoEvento & { id: string; criadoEm: string };

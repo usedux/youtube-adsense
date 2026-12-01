@@ -1,6 +1,9 @@
 import { neon, type NeonQueryFunction } from "@neondatabase/serverless";
+import { SCHEMA } from "./schema";
 import type {
+  Evento,
   NovaSolicitacao,
+  NovoEvento,
   NovoTeste,
   Solicitacao,
   Status,
@@ -19,6 +22,9 @@ export interface Store {
   definirStatus(id: string, status: Status): Promise<void>;
   criarTeste(t: NovoTeste): Promise<Teste>;
   listarTestes(limit?: number): Promise<Teste[]>;
+  obterSolicitacao(id: string): Promise<Solicitacao | null>;
+  criarEvento(e: NovoEvento): Promise<void>;
+  listarEventos(limit?: number): Promise<Evento[]>;
 }
 
 function novoProtocolo(): string {
@@ -31,7 +37,28 @@ function novoProtocolo(): string {
 /* ---------------- Postgres ---------------- */
 class PgStore implements Store {
   readonly kind = "postgres" as const;
-  constructor(private sql: NeonQueryFunction<false, false>) {}
+  private pronto: Promise<void> | null = null;
+  constructor(private db: NeonQueryFunction<false, false>) {}
+
+  /** Aplica o esquema (idempotente) uma vez por instância, antes da primeira consulta. */
+  private garantirEsquema() {
+    if (!this.pronto) {
+      this.pronto = (async () => {
+        for (const stmt of SCHEMA) await this.db.query(stmt);
+      })().catch((e) => {
+        this.pronto = null;
+        throw e;
+      });
+    }
+    return this.pronto;
+  }
+
+  private sql = {
+    query: async (text: string, params?: unknown[]) => {
+      await this.garantirEsquema();
+      return this.db.query(text, params);
+    },
+  };
 
   async criarSolicitacao(s: NovaSolicitacao) {
     const protocolo = novoProtocolo();
@@ -50,16 +77,16 @@ class PgStore implements Store {
     return { id, protocolo };
   }
 
-  async listarSolicitacoes(limit = 200) {
+  private async selecionar(onde: string, params: unknown[]) {
     const rows = (await this.sql.query(
       `select s.*, coalesce(json_agg(json_build_object(
           'channelId', c.channel_id, 'nome', c.nome, 'handle', c.handle, 'tipo', c.tipo, 'inscritos', c.inscritos
         ) order by c.id) filter (where c.id is not null), '[]') as canais
        from solicitacoes s left join canais c on c.solicitacao_id = s.id
-       group by s.id order by s.criado_em desc limit $1`,
-      [limit],
+       ${onde}`,
+      params,
     )) as Record<string, unknown>[];
-    return rows.map((r) => ({
+    return rows.map((r): Solicitacao => ({
       id: String(r.id),
       protocolo: String(r.protocolo),
       criadoEm: new Date(r.criado_em as string).toISOString(),
@@ -74,6 +101,30 @@ class PgStore implements Store {
       canais: (r.canais as Solicitacao["canais"]) ?? [],
       status: r.status as Status,
       statusAtualizadoEm: r.status_atualizado_em ? new Date(r.status_atualizado_em as string).toISOString() : null,
+    }));
+  }
+
+  listarSolicitacoes(limit = 200) {
+    return this.selecionar(`group by s.id order by s.criado_em desc limit $1`, [limit]);
+  }
+
+  async obterSolicitacao(id: string) {
+    return (await this.selecionar(`where s.id = $1 group by s.id`, [id]))[0] ?? null;
+  }
+
+  async criarEvento(e: NovoEvento) {
+    await this.sql.query(`insert into eventos (solicitacao_id, tipo, descricao, autor) values ($1,$2,$3,$4)`, [e.solicitacaoId ?? null, e.tipo, e.descricao, e.autor ?? null]);
+  }
+
+  async listarEventos(limit = 500) {
+    const rows = (await this.sql.query(`select * from eventos order by criado_em desc limit $1`, [limit])) as Record<string, unknown>[];
+    return rows.map((r) => ({
+      id: String(r.id),
+      criadoEm: new Date(r.criado_em as string).toISOString(),
+      solicitacaoId: (r.solicitacao_id as string) ?? null,
+      tipo: r.tipo as Evento["tipo"],
+      descricao: String(r.descricao),
+      autor: (r.autor as string) ?? null,
     }));
   }
 
@@ -110,13 +161,13 @@ class PgStore implements Store {
 }
 
 /* ---------------- Memória (só desenvolvimento) ---------------- */
-type Mem = { solicitacoes: Solicitacao[]; testes: Teste[] };
+type Mem = { solicitacoes: Solicitacao[]; testes: Teste[]; eventos: Evento[] };
 const g = globalThis as unknown as { __antiMem?: Mem };
 
 class MemStore implements Store {
   readonly kind = "memoria" as const;
   private get m(): Mem {
-    if (!g.__antiMem) g.__antiMem = { solicitacoes: [], testes: [] };
+    if (!g.__antiMem) g.__antiMem = { solicitacoes: [], testes: [], eventos: [] };
     return g.__antiMem;
   }
   async criarSolicitacao(s: NovaSolicitacao) {
@@ -142,6 +193,15 @@ class MemStore implements Store {
   }
   async listarTestes(limit = 200) {
     return this.m.testes.slice(0, limit);
+  }
+  async obterSolicitacao(id: string) {
+    return this.m.solicitacoes.find((x) => x.id === id) ?? null;
+  }
+  async criarEvento(e: NovoEvento) {
+    this.m.eventos.unshift({ ...e, id: crypto.randomUUID(), criadoEm: new Date().toISOString() });
+  }
+  async listarEventos(limit = 500) {
+    return this.m.eventos.slice(0, limit);
   }
 }
 

@@ -237,7 +237,7 @@ h1{font-size:clamp(26px,4.4vw,36px);line-height:1.15;font-weight:600;margin:0;te
 .titem{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap;padding:10px 0;border-bottom:1px solid var(--line)}
 .titem:last-child{border-bottom:0}
 .test{border:1px solid var(--line);border-radius:8px;padding:16px;display:flex;flex-direction:column;gap:10px;background:var(--field)}
-.test .chips{display:flex;gap:6px;flex-wrap:wrap}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
 textarea.ta{width:100%;min-height:72px;background:var(--field);border:1px solid var(--line);border-radius:6px;padding:12px;font:inherit;color:var(--fg);resize:vertical}
 textarea.ta:focus{outline:none;border-color:var(--lime)}
 .empty{padding:28px;text-align:center;color:var(--mut);border:1px dashed var(--line2);border-radius:8px}
@@ -253,3 +253,12 @@ textarea.ta:focus{outline:none;border-color:var(--lime)}
 
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .studio .a.av img,.av img{width:100%;height:100%;border-radius:50%;object-fit:cover}
+
+/* login com Google */
+.btn[aria-disabled="true"]{opacity:.4;pointer-events:none}
+.btn svg{flex:none}
+
+/* tutorial avulso */
+.tut-index{display:flex;flex-direction:column;gap:8px}
+.tut-index .res{cursor:pointer;background:none;width:100%;text-align:left}
+.tut-index .res[aria-current="step"]{border-color:var(--lime)}

@@ -13,8 +13,12 @@ const nextConfig: NextConfig = {
         ],
       },
       {
-        // O painel interno nunca deve ser indexado.
-        source: "/interno/:path*",
+        // A área administrativa nunca deve ser indexada.
+        source: "/admin/:path*",
+        headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }],
+      },
+      {
+        source: "/admin",
         headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }],
       },
     ];

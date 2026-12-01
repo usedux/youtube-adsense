@@ -1,6 +1,6 @@
 # youtube-adsense · Avaliação de Canal ANTI
 
-MVP da DUX para antecipação de receita do YouTube. O criador entra por um link do time comercial, informa seus dados e canais, responde 3 perguntas e, num passo a passo animado, dá **acesso temporário de leitura** ao YouTube Studio para `vault@wearedux.com`. A equipe acompanha os envios e registra os testes de acesso num painel interno.
+MVP da DUX para antecipação de receita do YouTube. O criador entra por um link do time comercial, informa seus dados e canais, responde 3 perguntas e, num passo a passo animado, dá **acesso temporário de leitura** ao YouTube Studio para `vault@wearedux.com`. A equipe acompanha os envios e registra os testes de acesso na área administrativa (`/admin`, login com Google da DUX).
 
 - Protótipo no Figma: página "Portal ANTI - Antecipação AdSense (YouTube)", seção MVP.
 - Stack: Next.js 15 (App Router) + TypeScript, Postgres (Neon) via `@neondatabase/serverless`. Sem framework de CSS: os estilos estão em `app/globals.css`, com a identidade ANTI.
@@ -17,14 +17,39 @@ MVP da DUX para antecipação de receita do YouTube. O criador entra por um link
 
 O parâmetro `?ref=` (ex.: `?ref=ana.souza`) identifica quem do comercial mandou o link e fica salvo no envio.
 
-## Painel interno (`/interno`)
+## Tutorial avulso (`/tutorial`)
 
-Protegido por senha (`PAINEL_SENHA`) com cookie assinado (`PAINEL_SEGREDO`, 12 h).
+Só o passo a passo do convite para `vault@wearedux.com`, sem formulário: escolha entre canal e network, nome opcional, os 4 passos animados e, no fim, o convite para repetir em outro canal, no Gerente de conteúdo e para preencher o formulário. Nada é gravado.
 
-- Lista de envios com detalhes, respostas e status (Aguardando convite, Convite recebido, Acesso confirmado, Sem acesso, Proposta enviada).
-- Registro de **teste de acesso do vault@** com 5 checagens: convite no Gmail, convite aceito, aba Receita visível, histórico e relatórios, sem poder de administrar. Teste aprovado ou reprovado atualiza o status do envio.
+## Subdomínios
+
+O mesmo deploy atende dois endereços:
+
+| Endereço | O que mostra | Como configurar |
+|---|---|---|
+| Tutorial (ex.: `tutorial.seudominio.com.br`) | só o tutorial na raiz; `/admin` e as APIs dão 404 | `HOST_TUTORIAL` com o host |
+| Formulário (ex.: `avaliacao.seudominio.com.br`) | o fluxo completo, como antes, e o `/admin` | nada; é o padrão |
+
+Nos dois casos: Vercel › Settings › Domains › adicionar o domínio e criar o CNAME indicado no DNS. `URL_FORMULARIO` faz o botão do fim do tutorial apontar para o formulário.
+
+## Área administrativa (`/admin`)
+
+Login com Google, só para contas `@wearedux.com` (configurável em `ADMIN_DOMINIOS`). O app confere o domínio do Workspace (`hd`) e o e-mail verificado no retorno do Google; o cookie de sessão é assinado (`AUTH_SECRET`) e vale 12 h. `/interno` redireciona para cá.
+
+- Contagem por status, lista de envios com detalhes, respostas e status (Aguardando convite, Convite recebido, Acesso confirmado, Sem acesso, Proposta enviada).
+- **Histórico** de cada envio: envio do formulário, mudanças de status (com quem mudou), testes e avisos por e-mail.
+- Registro de **teste de acesso do vault@** com 5 checagens. Teste aprovado ou reprovado atualiza o status do envio.
 
 > Aprendizado de 30/11/2026: em Gerente de conteúdo (CMS), convite aceito **não garante** que a receita aparece. Sempre confira a aba Receita no Analytics.
+
+### Avisos por e-mail
+
+Enviados pelo [Resend](https://resend.com) para `NOTIFICAR_EMAILS` (padrão `lucashenning@wearedux.com`):
+
+1. **Novo acesso concedido**: quando o criador conclui o passo a passo e envia o formulário (convidou o vault@).
+2. **Acesso confirmado**: quando o status vira "Acesso confirmado", à mão ou por um teste aprovado.
+
+Sem `RESEND_API_KEY`, nada é enviado e o histórico registra isso. Com o remetente de teste `onboarding@resend.dev`, o Resend só entrega para o e-mail dono da conta; para outros destinos, verifique um domínio no Resend e use `EMAIL_REMETENTE`.
 
 ## Rodar localmente
 
@@ -40,21 +65,28 @@ Sem `DATABASE_URL`, o app usa um banco **em memória** (só para desenvolvimento
 
 1. **Importar o repositório**: vercel.com › Add New › Project › escolha `usedux/youtube-adsense`. O framework é detectado como Next.js; não precisa mudar build nem output.
 2. **Banco**: no projeto, Storage › Create Database › **Neon** (Postgres) › conectar ao projeto. A integração cria `DATABASE_URL` em todos os ambientes.
-3. **Criar as tabelas** (uma vez, e de novo se o `db/schema.sql` mudar):
-   ```bash
-   npx vercel env pull .env.local   # traz a DATABASE_URL
-   node --env-file=.env.local scripts/migrate.mjs
-   ```
+3. **Tabelas**: o app cria sozinho na primeira consulta (`lib/schema.ts`, idempotente). Para criar à mão, cole `db/schema.sql` em Storage › Query (desligue Read-only) e rode.
 4. **Variáveis de ambiente** (Settings › Environment Variables):
 
    | Variável | Obrigatória | Para quê |
    |---|---|---|
    | `DATABASE_URL` | sim (criada pela integração Neon) | Postgres |
-   | `PAINEL_SENHA` | sim | senha do painel interno |
-   | `PAINEL_SEGREDO` | sim | assina o cookie do painel (`openssl rand -hex 32`) |
+   | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | sim | login do `/admin` |
+   | `AUTH_SECRET` | sim | assina o cookie de sessão (`openssl rand -hex 32`) |
+   | `ADMIN_URL` | recomendada | endereço do admin (callback do Google e links dos e-mails) |
+   | `RESEND_API_KEY` | recomendada | avisos por e-mail |
+   | `EMAIL_REMETENTE`, `NOTIFICAR_EMAILS` | não | remetente e destinatários dos avisos |
+   | `HOST_TUTORIAL`, `URL_FORMULARIO` | não | subdomínio do tutorial |
    | `YOUTUBE_API_KEY` | recomendada | busca de canais (YouTube Data API v3) |
+   | `ADMIN_DOMINIOS` | não | domínios liberados no admin (padrão `wearedux.com`) |
    | `NEXT_PUBLIC_VAULT_EMAIL` | não | e-mail convidado (padrão `vault@wearedux.com`) |
-   | `NETWORKS_CONHECIDAS` | não | sugestões de network, separadas por vírgula. Aparecem para quem digita no formulário público. |
+   | `NETWORKS_CONHECIDAS` | não | sugestões de network, separadas por vírgula |
+
+   `PAINEL_SENHA` não é mais usada. `PAINEL_SEGREDO` ainda vale no lugar de `AUTH_SECRET`.
+
+### Login com Google
+
+Google Cloud Console › APIs e serviços › Tela de consentimento OAuth › tipo **Interno** (só contas da DUX, sem revisão do Google) › Credenciais › Criar credenciais › ID do cliente OAuth › **Aplicativo da Web**. Em "URIs de redirecionamento autorizados", inclua `https://<endereco-do-admin>/api/auth/google/callback` (e `http://localhost:3000/api/auth/google/callback` para testar localmente).
 
 5. **Deploy** e, depois, **domínio**: Settings › Domains › adicionar o endereço paralelo (ex.: `avaliacao.sejaanti.com.br`) e criar o CNAME indicado pela Vercel no DNS.
 
@@ -67,21 +99,24 @@ Google Cloud Console › crie/escolha um projeto › APIs e serviços › Biblio
 ```
 app/
   page.tsx                  fluxo do criador
-  interno/                  painel (login + página)
+  tutorial/                 tutorial avulso
+  admin/                    área administrativa (login Google + página)
+  interno/                  redireciona para /admin
+  api/auth/*                login e logout com Google
   api/canais                busca no YouTube
   api/networks              sugestões de network
   api/solicitacoes          grava o envio
-  api/interno/*             login, logout, status, testes (protegidas pelo middleware)
-components/fluxo/           Fluxo.tsx (telas) e StudioMock.tsx (ilustrações animadas)
+  api/interno/*             status e testes (protegidas pelo middleware)
+components/fluxo/           Fluxo.tsx (formulário), Tutorial.tsx, passos.ts e StudioMock.tsx (ilustrações)
 components/interno/         Painel.tsx
-lib/                        store (Postgres/memória), auth, validação, YouTube
-db/schema.sql               tabelas: solicitacoes, canais, testes
+lib/                        store (Postgres/memória), auth, google, notificar, acoes, validação, YouTube
+lib/schema.ts               tabelas: solicitacoes, canais, testes, eventos (db/schema.sql é a cópia em SQL)
 scripts/migrate.mjs         aplica o schema
 ```
 
 ## Próximos passos
 
-- E-mails transacionais (dados recebidos, acesso confirmado, sem acesso em 24 h): ainda não enviados pelo app.
+- E-mails para o criador (dados recebidos, acesso confirmado, sem acesso em 24 h): ainda não enviados pelo app.
 - Monitor da caixa do vault@ (Gmail API) para casar convites com envios automaticamente.
 - Extração do histórico do canal (exportação/relatórios do Studio ou API do YouTube Analytics) e armazenamento para os dashboards.
 - Proteção extra do formulário público (captcha ou limite por IP) se houver abuso.

@@ -1,4 +1,5 @@
--- Esquema do MVP. Idempotente: pode rodar mais de uma vez (npm run db:migrate).
+-- Cópia de lib/schema.ts. Idempotente: pode rodar mais de uma vez.
+-- O app também aplica este esquema sozinho na primeira consulta.
 
 create table if not exists solicitacoes (
   id                   uuid primary key default gen_random_uuid(),
@@ -42,3 +43,14 @@ create table if not exists testes (
 );
 
 create index if not exists testes_criado_em_idx on testes (criado_em desc);
+
+create table if not exists eventos (
+  id              uuid primary key default gen_random_uuid(),
+  criado_em       timestamptz not null default now(),
+  solicitacao_id  uuid references solicitacoes (id) on delete cascade,
+  tipo            text not null,
+  descricao       text not null,
+  autor           text
+);
+
+create index if not exists eventos_solicitacao_idx on eventos (solicitacao_id, criado_em desc);
