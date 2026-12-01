@@ -16,16 +16,18 @@ type Manual = { tipo: "network" | "canais"; alvo: string; contato: string; email
 
 type Form = { alvo: string; tipo: string; itens: Partial<Record<ItemTesteKey, EstadoItem>>; nota: string; solicitacaoId: string | null; erro: string };
 
-type Props = { solicitacoes: Solicitacao[]; testes: Teste[]; eventos: Evento[]; usuario: string; bancoEmMemoria: boolean; avisoEmail: boolean };
+type Props = { solicitacoes: Solicitacao[]; testes: Teste[]; eventos: Evento[]; bancoEmMemoria: boolean; avisoEmail: boolean };
 
 const ROTULO_EVENTO: Record<string, string> = { novo_envio: "Envio", status: "Status", teste: "Teste", aviso_email: "E-mail" };
 
-export function Painel({ solicitacoes, testes, eventos, usuario, bancoEmMemoria, avisoEmail }: Props) {
+export function Painel({ solicitacoes, testes, eventos, bancoEmMemoria, avisoEmail }: Props) {
   const router = useRouter();
   const [sel, setSel] = useState<string | null>(solicitacoes[0]?.id ?? null);
   const [form, setForm] = useState<Form | null>(null);
   const [salvando, setSalvando] = useState(false);
   const [manual, setManual] = useState<Manual | null>(null);
+  // Exclusão em dois cliques: guarda o id que está aguardando confirmação.
+  const [excluindo, setExcluindo] = useState<string | null>(null);
   const [, startTransition] = useTransition();
   const s = solicitacoes.find((x) => x.id === sel);
   const historico = s ? eventos.filter((e) => e.solicitacaoId === s.id) : [];
@@ -47,6 +49,13 @@ export function Painel({ solicitacoes, testes, eventos, usuario, bancoEmMemoria,
       return setForm({ ...form, erro: d.erro || "Não foi possível salvar. Tente de novo." });
     }
     setForm(null);
+    startTransition(() => router.refresh());
+  }
+
+  async function excluir(tipo: "solicitacoes" | "testes", id: string) {
+    const r = await fetch(`/api/interno/${tipo}?id=${id}`, { method: "DELETE" });
+    setExcluindo(null);
+    if (r.ok && tipo === "solicitacoes") setSel(null);
     startTransition(() => router.refresh());
   }
 
@@ -78,16 +87,9 @@ export function Painel({ solicitacoes, testes, eventos, usuario, bancoEmMemoria,
 
   return (
     <>
-      <div className="ph-head">
-        <div>
-          <div className="eyebrow">Somente equipe DUX</div>
-          <h1>Área administrativa</h1>
-          <p className="p">Envios do formulário, status de cada acesso e testes do {VAULT}.</p>
-        </div>
-        <div className="btns">
-          <span className="small" style={{ fontFamily: "var(--f-mono)" }}>{usuario}</span>
-          <form method="post" action="/api/auth/logout"><button className="btn s" type="submit">Sair</button></form>
-        </div>
+      <div>
+        <h1>Envios e testes</h1>
+        <p className="p">Envios do formulário, status de cada acesso e testes do {VAULT}.</p>
       </div>
 
       {contagem.length > 0 && (
@@ -179,6 +181,14 @@ export function Painel({ solicitacoes, testes, eventos, usuario, bancoEmMemoria,
                   <div className="btns">
                     <span className="small" style={{ fontFamily: "var(--f-mono)" }}>{data(t.criadoEm)}</span>
                     <span className={`chip ${corResultado(t.resultado)}`}>{t.resultado}</span>
+                    {excluindo === t.id ? (
+                      <>
+                        <button className="btn t" type="button" onClick={() => setExcluindo(null)}>Cancelar</button>
+                        <button className="btn perigo" type="button" onClick={() => excluir("testes", t.id)}>Excluir de vez</button>
+                      </>
+                    ) : (
+                      <button className="link" type="button" onClick={() => setExcluindo(t.id)}>Excluir</button>
+                    )}
                   </div>
                 </div>
                 <div className="chips">
@@ -304,7 +314,19 @@ export function Painel({ solicitacoes, testes, eventos, usuario, bancoEmMemoria,
                 </div>
                 {s.statusAtualizadoEm && <span className="hint">Atualizado em {data(s.statusAtualizadoEm)}</span>}
               </div>
-              <div className="btns"><button className="btn p" type="button" onClick={() => testarSolicitacao(s)}>Registrar teste de acesso</button></div>
+              <div className="btns">
+                <button className="btn p" type="button" onClick={() => testarSolicitacao(s)}>Registrar teste de acesso</button>
+                <span style={{ flex: 1 }} />
+                {excluindo === s.id ? (
+                  <>
+                    <button className="btn t" type="button" onClick={() => setExcluindo(null)}>Cancelar</button>
+                    <button className="btn perigo" type="button" onClick={() => excluir("solicitacoes", s.id)}>Excluir de vez</button>
+                  </>
+                ) : (
+                  <button className="link" type="button" onClick={() => setExcluindo(s.id)}>Excluir envio</button>
+                )}
+              </div>
+              {excluindo === s.id && <div className="note warn"><IconWarn /><span>Excluir apaga o envio, os canais e o histórico. Não dá para desfazer. Testes ligados a ele continuam, sem vínculo.</span></div>}
               <div className="lbl">Histórico</div>
               {historico.length ? (
                 <div>

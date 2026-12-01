@@ -262,3 +262,13 @@ textarea.ta:focus{outline:none;border-color:var(--lime)}
 .tut-index{display:flex;flex-direction:column;gap:8px}
 .tut-index .res{cursor:pointer;background:none;width:100%;text-align:left}
 .tut-index .res[aria-current="step"]{border-color:var(--lime)}
+
+/* sub-abas do admin */
+.abas{display:flex;gap:4px;border-bottom:1px solid var(--line)}
+.abas a{padding:10px 14px;font-family:var(--f-mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--mut2);text-decoration:none;border-bottom:2px solid transparent;margin-bottom:-1px}
+.abas a[aria-current="page"]{color:var(--lime);border-bottom-color:var(--lime)}
+.abas a:hover{color:var(--fg)}
+.btn.perigo{background:none;border:1px solid var(--red);color:var(--red)}
+.barra-links{display:flex;align-items:center;gap:6px 18px;flex-wrap:wrap;padding:10px 14px;border:1px solid var(--line);border-radius:6px;background:var(--panel,#141414)}
+.barra-links a{color:var(--fg);text-decoration:none;font-size:14px;font-weight:500}
+.barra-links a:hover{color:var(--lime)}

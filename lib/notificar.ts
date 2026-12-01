@@ -18,7 +18,7 @@ function remetente(padrao: string) {
   return m ? { name: m[1].trim().replace(/^"|"$/g, ""), email: m[2].trim() } : { email: v };
 }
 
-async function viaSendgrid(chave: string, assunto: string, html: string, texto: string) {
+async function viaSendgrid(chave: string, para: string[], assunto: string, html: string, texto: string) {
   const de = remetente("");
   if (!de.email) {
     console.error("SendGrid: defina EMAIL_REMETENTE com um remetente verificado no SendGrid.");
@@ -28,7 +28,7 @@ async function viaSendgrid(chave: string, assunto: string, html: string, texto: 
     method: "POST",
     headers: { Authorization: `Bearer ${chave}`, "Content-Type": "application/json" },
     body: JSON.stringify({
-      personalizations: [{ to: destinatarios().map((email) => ({ email })) }],
+      personalizations: [{ to: para.map((email) => ({ email })) }],
       from: de,
       subject: assunto,
       content: [
@@ -42,13 +42,13 @@ async function viaSendgrid(chave: string, assunto: string, html: string, texto: 
   return r.ok;
 }
 
-async function viaResend(chave: string, assunto: string, html: string, texto: string) {
+async function viaResend(chave: string, para: string[], assunto: string, html: string, texto: string) {
   const r = await fetch("https://api.resend.com/emails", {
     method: "POST",
     headers: { Authorization: `Bearer ${chave}`, "Content-Type": "application/json" },
     body: JSON.stringify({
       from: process.env.EMAIL_REMETENTE || "ANTI Avaliação <onboarding@resend.dev>",
-      to: destinatarios(),
+      to: para,
       subject: assunto,
       html,
       text: texto,
@@ -72,7 +72,7 @@ export function alvoDe(s: Pick<Solicitacao, "tipo" | "network" | "canais">) {
   return s.tipo === "network" ? `${s.network ?? "network"} (network)` : s.canais.map((c) => c.nome).join(", ");
 }
 
-async function enviar(assunto: string, linhas: [string, string][], chamada: string): Promise<boolean> {
+async function enviar(assunto: string, linhas: [string, string][], chamada: string, para: string[] = destinatarios(), rotuloLink = "Abrir a área administrativa", caminho = "/admin"): Promise<boolean> {
   const sendgrid = process.env.SENDGRID_API_KEY;
   const resend = process.env.RESEND_API_KEY;
   if (!sendgrid && !resend) {
@@ -83,12 +83,12 @@ async function enviar(assunto: string, linhas: [string, string][], chamada: stri
   const tabela = linhas.map(([k, v]) => `<tr><td style="padding:4px 12px 4px 0;color:#666">${esc(k)}</td><td style="padding:4px 0"><b>${esc(v || "—")}</b></td></tr>`).join("");
   const html = `<div style="font-family:Inter,Arial,sans-serif;font-size:14px;color:#111">
 <p>${esc(chamada)}</p><table>${tabela}</table>
-${base ? `<p><a href="${esc(base)}/admin">Abrir a área administrativa</a></p>` : ""}
+${base ? `<p><a href="${esc(base)}${caminho}">${esc(rotuloLink)}</a></p>` : ""}
 <p style="color:#888;font-size:12px">Aviso automático da Avaliação de Canal ANTI.</p></div>`;
-  const texto = `${chamada}\n\n${linhas.map(([k, v]) => `${k}: ${v || "—"}`).join("\n")}${base ? `\n\n${base}/admin` : ""}`;
+  const texto = `${chamada}\n\n${linhas.map(([k, v]) => `${k}: ${v || "—"}`).join("\n")}${base ? `\n\n${base}${caminho}` : ""}`;
 
   try {
-    return sendgrid ? await viaSendgrid(sendgrid, assunto, html, texto) : await viaResend(resend!, assunto, html, texto);
+    return sendgrid ? await viaSendgrid(sendgrid, para, assunto, html, texto) : await viaResend(resend!, para, assunto, html, texto);
   } catch (e) {
     console.error("Falha ao enviar aviso por e-mail", e);
     return false;
@@ -114,4 +114,16 @@ export function avisarNovoAcesso(s: Solicitacao, vault: string) {
 /** A equipe confirmou que o vault@ enxerga a receita (status "Acesso confirmado"). */
 export function avisarAcessoConfirmado(s: Solicitacao, vault: string, autor: string | null) {
   return enviar(`Acesso confirmado no ${vault}: ${alvoDe(s)}`, [...linhasDe(s), ["Confirmado por", autor ?? "—"]], `O acesso de ${vault} a ${alvoDe(s)} foi confirmado.`);
+}
+
+/** Convite para a área administrativa. */
+export function enviarConviteAdmin(email: string, por: string | null) {
+  return enviar(
+    "Você foi convidado para o admin da Avaliação de Canal ANTI",
+    [["Convidado por", por ?? "—"], ["Entrar com", email]],
+    `${por ?? "A equipe DUX"} liberou seu acesso à área administrativa da Avaliação de Canal ANTI. Entre com a sua conta Google ${email}.`,
+    [email],
+    "Entrar no admin",
+    "/admin/login",
+  );
 }

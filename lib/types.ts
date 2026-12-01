@@ -86,3 +86,6 @@ export type NovoEvento = {
   autor?: string | null;
 };
 export type Evento = NovoEvento & { id: string; criadoEm: string };
+
+/** Pessoa com acesso ao /admin. */
+export type Admin = { email: string; criadoEm: string | null; convidadoPor: string | null; ultimoAcesso: string | null; dono: boolean };

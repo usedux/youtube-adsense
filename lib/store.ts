@@ -1,6 +1,7 @@
 import { neon, type NeonQueryFunction } from "@neondatabase/serverless";
 import { SCHEMA } from "./schema";
 import type {
+  Admin,
   Evento,
   NovaSolicitacao,
   NovoEvento,
@@ -25,6 +26,13 @@ export interface Store {
   obterSolicitacao(id: string): Promise<Solicitacao | null>;
   criarEvento(e: NovoEvento): Promise<void>;
   listarEventos(limit?: number): Promise<Evento[]>;
+  excluirSolicitacao(id: string): Promise<boolean>;
+  excluirTeste(id: string): Promise<boolean>;
+  /** Convidados no banco (os donos de ADMIN_EMAILS entram à parte, em lib/admins.ts). */
+  listarAdmins(): Promise<Omit<Admin, "dono">[]>;
+  convidarAdmin(email: string, por: string | null): Promise<boolean>;
+  removerAdmin(email: string): Promise<boolean>;
+  registrarAcessoAdmin(email: string): Promise<void>;
 }
 
 function novoProtocolo(): string {
@@ -128,6 +136,43 @@ class PgStore implements Store {
     }));
   }
 
+  async excluirSolicitacao(id: string) {
+    const r = (await this.sql.query(`delete from solicitacoes where id = $1 returning id`, [id])) as unknown[];
+    return r.length > 0;
+  }
+
+  async excluirTeste(id: string) {
+    const r = (await this.sql.query(`delete from testes where id = $1 returning id`, [id])) as unknown[];
+    return r.length > 0;
+  }
+
+  async listarAdmins() {
+    const rows = (await this.sql.query(`select * from admins order by criado_em`)) as Record<string, unknown>[];
+    return rows.map((r) => ({
+      email: String(r.email),
+      criadoEm: r.criado_em ? new Date(r.criado_em as string).toISOString() : null,
+      convidadoPor: (r.convidado_por as string) ?? null,
+      ultimoAcesso: r.ultimo_acesso ? new Date(r.ultimo_acesso as string).toISOString() : null,
+    }));
+  }
+
+  async convidarAdmin(email: string, por: string | null) {
+    const r = (await this.sql.query(`insert into admins (email, convidado_por) values ($1, $2) on conflict (email) do nothing returning email`, [email, por])) as unknown[];
+    return r.length > 0;
+  }
+
+  async removerAdmin(email: string) {
+    const r = (await this.sql.query(`delete from admins where email = $1 returning email`, [email])) as unknown[];
+    return r.length > 0;
+  }
+
+  async registrarAcessoAdmin(email: string) {
+    await this.sql.query(
+      `insert into admins (email, ultimo_acesso) values ($1, now()) on conflict (email) do update set ultimo_acesso = now()`,
+      [email],
+    );
+  }
+
   async definirStatus(id: string, status: Status) {
     await this.sql.query(`update solicitacoes set status = $2, status_atualizado_em = now() where id = $1`, [id, status]);
   }
@@ -161,13 +206,13 @@ class PgStore implements Store {
 }
 
 /* ---------------- Memória (só desenvolvimento) ---------------- */
-type Mem = { solicitacoes: Solicitacao[]; testes: Teste[]; eventos: Evento[] };
+type Mem = { solicitacoes: Solicitacao[]; testes: Teste[]; eventos: Evento[]; admins: Omit<Admin, "dono">[] };
 const g = globalThis as unknown as { __antiMem?: Mem };
 
 class MemStore implements Store {
   readonly kind = "memoria" as const;
   private get m(): Mem {
-    if (!g.__antiMem) g.__antiMem = { solicitacoes: [], testes: [], eventos: [] };
+    if (!g.__antiMem) g.__antiMem = { solicitacoes: [], testes: [], eventos: [], admins: [] };
     return g.__antiMem;
   }
   async criarSolicitacao(s: NovaSolicitacao) {
@@ -202,6 +247,36 @@ class MemStore implements Store {
   }
   async listarEventos(limit = 500) {
     return this.m.eventos.slice(0, limit);
+  }
+  async excluirSolicitacao(id: string) {
+    const n = this.m.solicitacoes.length;
+    this.m.solicitacoes = this.m.solicitacoes.filter((x) => x.id !== id);
+    this.m.eventos = this.m.eventos.filter((e) => e.solicitacaoId !== id);
+    this.m.testes.forEach((t) => { if (t.solicitacaoId === id) t.solicitacaoId = null; });
+    return this.m.solicitacoes.length < n;
+  }
+  async excluirTeste(id: string) {
+    const n = this.m.testes.length;
+    this.m.testes = this.m.testes.filter((x) => x.id !== id);
+    return this.m.testes.length < n;
+  }
+  async listarAdmins() {
+    return [...this.m.admins];
+  }
+  async convidarAdmin(email: string, por: string | null) {
+    if (this.m.admins.some((a) => a.email === email)) return false;
+    this.m.admins.push({ email, criadoEm: new Date().toISOString(), convidadoPor: por, ultimoAcesso: null });
+    return true;
+  }
+  async removerAdmin(email: string) {
+    const n = this.m.admins.length;
+    this.m.admins = this.m.admins.filter((a) => a.email !== email);
+    return this.m.admins.length < n;
+  }
+  async registrarAcessoAdmin(email: string) {
+    const a = this.m.admins.find((x) => x.email === email);
+    if (a) a.ultimoAcesso = new Date().toISOString();
+    else this.m.admins.push({ email, criadoEm: new Date().toISOString(), convidadoPor: null, ultimoAcesso: new Date().toISOString() });
   }
 }
 

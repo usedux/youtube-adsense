@@ -1,6 +1,8 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { COOKIE_ADMIN, COOKIE_ESTADO, criarSessao, iguais } from "@/lib/auth";
 import { trocarCodigo, urlCallback } from "@/lib/google";
+import { ehAdmin } from "@/lib/admins";
+import { getStore } from "@/lib/store";
 
 export async function GET(req: NextRequest) {
   const { searchParams, origin } = req.nextUrl;
@@ -21,6 +23,9 @@ export async function GET(req: NextRequest) {
     if (r.erro === "dominio") console.warn("Login recusado: conta fora do domínio permitido");
     return falha(r.erro);
   }
+  // Só entra quem é dono (ADMIN_EMAILS) ou foi convidado na aba Equipe.
+  if (!(await ehAdmin(r.email))) return falha("convite");
+  await getStore().registrarAcessoAdmin(r.email).catch((e) => console.error("Falha ao registrar acesso", e));
   const sessao = await criarSessao(r.email);
   if (!sessao) return falha("config");
 

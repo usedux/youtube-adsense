@@ -7,6 +7,7 @@ export const dynamic = "force-dynamic";
 
 const ERROS: Record<string, string> = {
   dominio: "Essa conta não é da DUX. Entre com o seu e-mail @wearedux.com.",
+  convite: "Essa conta ainda não tem acesso. Peça a alguém da equipe para te convidar na aba Equipe do admin.",
   estado: "O login expirou ou foi aberto em outra aba. Tente de novo.",
   cancelado: "Login cancelado.",
   google: "O Google não confirmou o login. Tente de novo.",

@@ -54,3 +54,10 @@ create table if not exists eventos (
 );
 
 create index if not exists eventos_solicitacao_idx on eventos (solicitacao_id, criado_em desc);
+
+create table if not exists admins (
+  email           text primary key,
+  criado_em       timestamptz not null default now(),
+  convidado_por   text,
+  ultimo_acesso   timestamptz
+);

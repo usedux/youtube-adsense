@@ -34,11 +34,13 @@ Nos dois casos: Vercel › Settings › Domains › adicionar o domínio e criar
 
 ## Área administrativa (`/admin`)
 
-Login com Google, só para contas `@wearedux.com` (configurável em `ADMIN_DOMINIOS`). O app confere o domínio do Workspace (`hd`) e o e-mail verificado no retorno do Google; o cookie de sessão é assinado (`AUTH_SECRET`) e vale 12 h. `/interno` redireciona para cá.
+Login com Google, só para contas `@wearedux.com` (configurável em `ADMIN_DOMINIOS`) **e só para quem tem acesso**: os donos (`ADMIN_EMAILS`, padrão `lucashenning@wearedux.com`) e quem foi convidado na sub-aba **Equipe** (`/admin/equipe`). O convite manda um e-mail com o link; remover o acesso vale na hora, mesmo com a sessão aberta. O app confere o domínio do Workspace (`hd`) e o e-mail verificado no retorno do Google; o cookie de sessão é assinado (`AUTH_SECRET`) e vale 12 h. `/interno` redireciona para cá.
 
 - Contagem por status, lista de envios com detalhes, respostas e status (Aguardando convite, Convite recebido, Acesso confirmado, Sem acesso, Proposta enviada).
 - **Histórico** de cada envio: envio do formulário, mudanças de status (com quem mudou), testes e avisos por e-mail.
 - Registro de **teste de acesso do vault@** com 5 checagens. Teste aprovado ou reprovado atualiza o status do envio.
+- **Adicionar sem formulário**: network ou canal que deu acesso por fora, com status e observação (não envia e-mail).
+- **Excluir** envios e testes, com confirmação. Não dá para desfazer.
 
 > Aprendizado de 30/11/2026: em Gerente de conteúdo (CMS), convite aceito **não garante** que a receita aparece. Sempre confira a aba Receita no Analytics.
 
@@ -79,6 +81,7 @@ Sem `DATABASE_URL`, o app usa um banco **em memória** (só para desenvolvimento
    | `HOST_TUTORIAL`, `URL_FORMULARIO` | não | subdomínio do tutorial |
    | `YOUTUBE_API_KEY` | recomendada | busca de canais (YouTube Data API v3) |
    | `ADMIN_DOMINIOS` | não | domínios liberados no admin (padrão `wearedux.com`) |
+   | `ADMIN_EMAILS` | não | donos do admin, separados por vírgula (padrão `lucashenning@wearedux.com`) |
    | `NEXT_PUBLIC_VAULT_EMAIL` | não | e-mail convidado (padrão `vault@wearedux.com`) |
    | `NETWORKS_CONHECIDAS` | não | sugestões de network, separadas por vírgula |
 
@@ -110,7 +113,7 @@ app/
 components/fluxo/           Fluxo.tsx (formulário), Tutorial.tsx, passos.ts e StudioMock.tsx (ilustrações)
 components/interno/         Painel.tsx
 lib/                        store (Postgres/memória), auth, google, notificar, acoes, validação, YouTube
-lib/schema.ts               tabelas: solicitacoes, canais, testes, eventos (db/schema.sql é a cópia em SQL)
+lib/schema.ts               tabelas: solicitacoes, canais, testes, eventos, admins (db/schema.sql é a cópia em SQL)
 scripts/migrate.mjs         aplica o schema
 ```
 

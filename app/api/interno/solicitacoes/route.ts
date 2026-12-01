@@ -10,6 +10,8 @@ import { STATUS, type Status } from "@/lib/types";
 const str = (v: unknown, max = 200) => (typeof v === "string" ? v.trim().slice(0, max) : "");
 
 export async function POST(req: NextRequest) {
+  const autor = await usuarioDe(req);
+  if (!autor) return NextResponse.json({ erro: "Sem acesso ao admin." }, { status: 401 });
   const b = ((await req.json().catch(() => null)) ?? {}) as Record<string, unknown>;
   const tipo = b.tipo === "canais" ? "canais" : "network";
   const alvo = str(b.alvo, 160);
@@ -19,7 +21,6 @@ export async function POST(req: NextRequest) {
   const email = str(b.email, 200).toLowerCase();
   if (email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return NextResponse.json({ erro: "E-mail inválido." }, { status: 422 });
 
-  const autor = await usuarioDe(req);
   const store = getStore();
   const { id, protocolo } = await store.criarSolicitacao({
     nome: str(b.contato, 160) || "Cadastro manual",
@@ -36,4 +37,16 @@ export async function POST(req: NextRequest) {
   const nota = str(b.nota, 500);
   await store.criarEvento({ solicitacaoId: id, tipo: "novo_envio", descricao: `Cadastrado manualmente no admin, sem formulário. Status: ${status}${nota ? `. ${nota}` : ""}`, autor });
   return NextResponse.json({ id, protocolo }, { status: 201 });
+}
+
+/** Exclui um envio da lista (canais e histórico vão junto; testes ligados a ele ficam, sem vínculo). */
+export async function DELETE(req: NextRequest) {
+  const autor = await usuarioDe(req);
+  if (!autor) return NextResponse.json({ erro: "Sem acesso ao admin." }, { status: 401 });
+  const id = req.nextUrl.searchParams.get("id") ?? "";
+  if (!/^[0-9a-f-]{36}$/i.test(id)) return NextResponse.json({ erro: "Envio inválido." }, { status: 422 });
+  const ok = await getStore().excluirSolicitacao(id);
+  if (!ok) return NextResponse.json({ erro: "Envio não encontrado." }, { status: 404 });
+  console.info(`Envio ${id} excluído por ${autor}`);
+  return NextResponse.json({ ok: true });
 }
