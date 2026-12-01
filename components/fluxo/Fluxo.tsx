@@ -7,13 +7,13 @@ import { passosDe } from "./passos";
 import { Avatar, IconDot, IconInfo, IconNo, IconOk, IconSearch, IconSpin, IconTick, IconWarn, VAULT, corDe } from "../icons";
 
 /* ---------------- tipos e estado ---------------- */
-type Tela = "boasvindas" | "dados" | "canais" | "perguntas" | "tutorial" | "confirmar" | "afiliados" | "recebido";
+type Tela = "capa" | "boasvindas" | "dados" | "canais" | "perguntas" | "tutorial" | "confirmar" | "afiliados" | "recebido";
 type TipoCanal = "Principal" | "Cortes" | "Outro";
 type Canal = { channelId: string | null; nome: string; handle: string | null; thumb: string | null; inscritos: number | null; videos: number | null; tipo: TipoCanal };
 type Busca = { carregando: boolean; itens: Omit<Canal, "tipo">[]; indisponivel: boolean; erro: string };
 type Envio = { estado: "parado" | "enviando" | "ok" | "erro"; protocolo: string; erro: string };
 
-const ORDEM: Tela[] = ["boasvindas", "dados", "canais", "perguntas", "tutorial", "confirmar", "afiliados", "recebido"];
+const ORDEM: Tela[] = ["capa", "boasvindas", "dados", "canais", "perguntas", "tutorial", "confirmar", "afiliados", "recebido"];
 
 function fmtNum(n: number | null): string {
   if (n == null) return "";
@@ -75,7 +75,7 @@ function Pergunta({ n, t, children }: { n: number; t: string; children: React.Re
 
 /* ---------------- componente ---------------- */
 export function Fluxo({ referencia }: { referencia: string | null }) {
-  const [tela, setTela] = useState<Tela>("boasvindas");
+  const [tela, setTela] = useState<Tela>("capa");
   const [nome, setNome] = useState("");
   const [email, setEmail] = useState("");
   const [empresa, setEmpresa] = useState("");
@@ -133,7 +133,7 @@ export function Fluxo({ referencia }: { referencia: string | null }) {
       setCh(Math.max(0, unidades.length - 1));
       setTs(3);
     }
-    ir(p ?? "boasvindas");
+    ir(p ?? "capa");
   }
 
   /* busca de canais (debounce) */
@@ -250,6 +250,20 @@ export function Fluxo({ referencia }: { referencia: string | null }) {
 
   /* ---------------- telas ---------------- */
   let corpo: React.ReactNode = null;
+
+  // Capa: a mesma composição da imagem de pré-visualização do link, com o botão para começar.
+  if (tela === "capa") {
+    return (
+      <main className="capa">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img className="capa-logo" src="/anti-logo.svg" alt="ANTI" width={280} height={86} />
+        <div className="capa-eb">Avaliação de canal</div>
+        <h1 className="capa-h1">Receita do seu YouTube,<br />proposta da ANTI</h1>
+        <button className="btn p capa-btn" type="button" onClick={avancar}>Iniciar</button>
+        <span className="capa-rodape">Leva uns 5 minutos · só leitura, sem acesso a pagamentos</span>
+      </main>
+    );
+  }
 
   if (tela === "boasvindas") {
     corpo = (
