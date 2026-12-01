@@ -4,7 +4,7 @@ import { Tutorial } from "@/components/fluxo/Tutorial";
 
 export const metadata: Metadata = {
   title: "Tutorial de acesso · ANTI",
-  description: "Passo a passo para dar acesso de leitura à DUX no YouTube Studio.",
+  description: "Passo a passo para dar acesso de leitura à ANTI no seu YouTube Studio.",
 };
 
 export default async function PaginaTutorial() {

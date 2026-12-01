@@ -121,7 +121,7 @@ export function enviarConviteAdmin(email: string, por: string | null) {
   return enviar(
     "Você foi convidado para o admin da Avaliação de Canal ANTI",
     [["Convidado por", por ?? "—"], ["Entrar com", email]],
-    `${por ?? "A equipe DUX"} liberou seu acesso à área administrativa da Avaliação de Canal ANTI. Entre com a sua conta Google ${email}.`,
+    `${por ?? "A equipe ANTI"} liberou seu acesso à área administrativa da Avaliação de Canal ANTI. Entre com a sua conta Google ${email}.`,
     [email],
     "Entrar no admin",
     "/admin/login",

@@ -59,7 +59,7 @@ export function Tutorial({ urlFormulario }: { urlFormulario: string | null }) {
     corpo = (
       <>
         <div className="eyebrow">Tutorial · Acesso de leitura</div>
-        <h1>Como dar acesso de leitura à DUX no YouTube Studio</h1>
+        <h1>Como dar acesso de leitura à ANTI no seu YouTube Studio</h1>
         <p className="lead">São 4 passos, uns 2 minutos por canal. Você convida o e-mail <b>{VAULT}</b> com um papel que só vê os dados.</p>
         <div className="seg" role="group" aria-label="Onde dar o acesso">
           <button type="button" aria-pressed={modo === "canais"} onClick={() => setModo("canais")}>
@@ -74,7 +74,7 @@ export function Tutorial({ urlFormulario }: { urlFormulario: string | null }) {
           <div className="inp"><input id="alvo" value={nome} onChange={(e) => setNome(e.target.value)} placeholder={modo === "network" ? "Ex.: Minha Network" : "Ex.: Meu Canal"} autoComplete="off" /></div>
           <div className="hint">Só para o passo a passo ficar com o nome certo. Nada é enviado.</div>
         </div>
-        <div className="note"><IconNo /><span>A DUX não altera nada, não publica e não tem acesso a pagamentos ou saques.</span></div>
+        <div className="note"><IconNo /><span>A ANTI não altera nada, não publica e não tem acesso a pagamentos ou saques.</span></div>
         <div className="btns">
           <button className="btn p" type="button" onClick={comecar}>Começar o passo a passo</button>
         </div>
@@ -132,7 +132,7 @@ export function Tutorial({ urlFormulario }: { urlFormulario: string | null }) {
           <IconOk size={44} />
           <h1>Convite enviado para {alvo}</h1>
           <p className="p" style={{ color: "var(--fg)", fontSize: 16 }}>
-            Agora a DUX aceita o convite do lado de cá. Normalmente leva algumas horas, no máximo 24 h.
+            Agora a ANTI aceita o convite do lado de cá. Normalmente leva algumas horas, no máximo 24 h.
           </p>
         </div>
         <div className="card">
@@ -140,7 +140,7 @@ export function Tutorial({ urlFormulario }: { urlFormulario: string | null }) {
           <div className="steps">
             <div className="step"><span className="num">1</span><div><b>Tem outros canais?</b><span>Repita o passo a passo em cada um, inclusive nos canais de cortes.</span></div></div>
             <div className="step"><span className="num">2</span><div><b>Tem uma network de afiliados?</b><span>Faça também no Gerente de conteúdo, escolhendo um papel com acesso à receita.</span></div></div>
-            {urlFormulario && <div className="step"><span className="num">3</span><div><b>Ainda não mandou seus dados?</b><span>Preencha o formulário para a DUX saber de quem é o convite e montar a proposta.</span></div></div>}
+            {urlFormulario && <div className="step"><span className="num">3</span><div><b>Ainda não mandou seus dados?</b><span>Preencha o formulário para a ANTI saber de quem é o convite e montar a proposta.</span></div></div>}
           </div>
         </div>
         <div className="btns">
@@ -148,7 +148,7 @@ export function Tutorial({ urlFormulario }: { urlFormulario: string | null }) {
           <button className="btn s" type="button" onClick={() => { setNome(""); setModo("network"); setTela("inicio"); topo(); }}>Fazer no Gerente de conteúdo</button>
           {urlFormulario && <a className="btn p" href={urlFormulario}>Preencher o formulário</a>}
         </div>
-        <div className="note"><IconInfo /><span>Depois da proposta, você pode remover a DUX das permissões quando quiser.</span></div>
+        <div className="note"><IconInfo /><span>Depois da proposta, você pode remover a ANTI das permissões quando quiser.</span></div>
       </>
     );
   }

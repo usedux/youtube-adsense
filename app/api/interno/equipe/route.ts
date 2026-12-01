@@ -15,7 +15,7 @@ export async function POST(req: NextRequest) {
   const email = (typeof b.email === "string" ? b.email : "").trim().toLowerCase();
   if (!EMAIL.test(email)) return NextResponse.json({ erro: "E-mail inválido." }, { status: 422 });
   if (!emailPermitido(email)) {
-    return NextResponse.json({ erro: `Só dá para convidar contas ${dominiosPermitidos().map((d) => "@" + d).join(", ")}: o login com Google é restrito ao Workspace da DUX.` }, { status: 422 });
+    return NextResponse.json({ erro: `Só dá para convidar contas ${dominiosPermitidos().map((d) => "@" + d).join(", ")}: o login com Google é restrito a essas contas.` }, { status: 422 });
   }
   if (donos().includes(email)) return NextResponse.json({ erro: "Essa pessoa já é dona do admin." }, { status: 409 });
   const novo = await getStore().convidarAdmin(email, autor);

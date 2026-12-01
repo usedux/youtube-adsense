@@ -6,7 +6,7 @@ export const metadata = { title: "Admin · ANTI" };
 export const dynamic = "force-dynamic";
 
 const ERROS: Record<string, string> = {
-  dominio: "Essa conta não é da DUX. Entre com o seu e-mail @wearedux.com.",
+  dominio: "Essa conta não tem permissão. Entre com o seu e-mail @wearedux.com.",
   convite: "Essa conta ainda não tem acesso. Peça a alguém da equipe para te convidar na aba Equipe do admin.",
   estado: "O login expirou ou foi aberto em outra aba. Tente de novo.",
   cancelado: "Login cancelado.",
@@ -23,7 +23,7 @@ export default async function Login({ searchParams }: { searchParams: Promise<{ 
       <Topo chip={<span className="chip a">Admin</span>} />
       <main>
         <div className="col" style={{ maxWidth: 440 }}>
-          <div className="eyebrow">Somente equipe DUX</div>
+          <div className="eyebrow">Somente equipe ANTI</div>
           <h1>Área administrativa</h1>
           <p className="p">Envios do formulário, status de cada acesso e testes do vault@. Entre com a sua conta Google {dominios}.</p>
           {!pronto && <div className="note warn"><span>{ERROS.config}</span></div>}

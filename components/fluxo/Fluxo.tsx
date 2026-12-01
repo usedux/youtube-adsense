@@ -256,11 +256,11 @@ export function Fluxo({ referencia }: { referencia: string | null }) {
       <>
         {referencia && (
           <div className="now" style={{ alignSelf: "flex-start", borderRadius: 99 }}>
-            <span className="small" style={{ color: "var(--mut2)" }}>Você recebeu este link do time comercial da DUX</span>
+            <span className="small" style={{ color: "var(--mut2)" }}>Você recebeu este link do time comercial da ANTI</span>
           </div>
         )}
         <h1>Vamos entender a receita do seu canal</h1>
-        <p className="lead">Para montar sua proposta, a DUX precisa de acesso temporário de leitura ao seu canal no YouTube Studio. É rápido, e a gente te guia passo a passo.</p>
+        <p className="lead">Para montar sua proposta, a ANTI precisa de acesso temporário de leitura ao seu canal no YouTube Studio. É rápido, e a gente te guia passo a passo.</p>
         <div className="card">
           <div className="lbl">O que vamos ler</div>
           <ul className="list">
@@ -389,7 +389,7 @@ export function Fluxo({ referencia }: { referencia: string | null }) {
               <div className="results">
                 {netSug.map((n) => (
                   <button key={n} className="res" type="button" style={{ width: "100%", background: network === n ? "var(--lime-bg)" : "none", border: 0, textAlign: "left", cursor: "pointer" }} onClick={() => setNetwork(n)}>
-                    <div className="meta"><b>{n}</b><span>Na base DUX</span></div>
+                    <div className="meta"><b>{n}</b><span>Na base ANTI</span></div>
                     {network === n && <span className="chip">Selecionada</span>}
                   </button>
                 ))}
@@ -542,7 +542,7 @@ export function Fluxo({ referencia }: { referencia: string | null }) {
         <Confirmacao marcado={chk.c} onClick={() => setChk({ ...chk, c: !chk.c })}>{modo === "network" ? "Enviei o convite" : "Cliquei em Concluído e em Salvar"}</Confirmacao>
         <div className="card dark">
           <div className="lbl">Acesso temporário</div>
-          <p className="p" style={{ fontSize: 14 }}>Depois que você receber a proposta, pode remover a DUX das permissões quando quiser. Se preferir manter, isso agiliza negociações futuras e atualizações da proposta.</p>
+          <p className="p" style={{ fontSize: 14 }}>Depois que você receber a proposta, pode remover a ANTI das permissões quando quiser. Se preferir manter, isso agiliza negociações futuras e atualizações da proposta.</p>
         </div>
         <Botoes onVoltar={voltar} onAvancar={avancar} rotulo={modo === "network" ? "Enviar" : "Continuar"} desativado={!(chk.a && chk.b && chk.c)} />
       </>
@@ -607,7 +607,7 @@ export function Fluxo({ referencia }: { referencia: string | null }) {
             <div className="tl">
               <div><IconOk /><span>Dados recebidos · agora</span></div>
               <div><IconSpin /><span>Confirmação do acesso · até 24 h</span></div>
-              <div><IconDot /><span style={{ color: "var(--mut2)" }}>Análise do canal pela DUX</span></div>
+              <div><IconDot /><span style={{ color: "var(--mut2)" }}>Análise do canal pela ANTI</span></div>
               <div><IconDot /><span style={{ color: "var(--mut2)" }}>Proposta enviada pelo time comercial</span></div>
             </div>
           </div>

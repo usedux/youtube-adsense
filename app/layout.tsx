@@ -10,7 +10,7 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: "Avaliação de Canal ANTI",
-  description: "Dê acesso temporário de leitura ao seu canal no YouTube Studio para receber uma proposta da DUX.",
+  description: "Dê acesso temporário de leitura ao seu canal no YouTube Studio para receber uma proposta da ANTI.",
   robots: { index: false, follow: false },
 };
 
