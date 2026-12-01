@@ -83,7 +83,7 @@ export function Painel({ solicitacoes, testes, eventos, usuario, bancoEmMemoria,
       )}
 
       {!avisoEmail && (
-        <div className="note warn"><IconWarn /><span>Avisos por e-mail desligados: configure RESEND_API_KEY na Vercel para receber um e-mail a cada novo acesso concedido.</span></div>
+        <div className="note warn"><IconWarn /><span>Avisos por e-mail desligados: configure SENDGRID_API_KEY (ou RESEND_API_KEY) na Vercel para receber um e-mail a cada novo acesso concedido.</span></div>
       )}
 
       {bancoEmMemoria && (

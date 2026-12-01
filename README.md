@@ -44,12 +44,12 @@ Login com Google, só para contas `@wearedux.com` (configurável em `ADMIN_DOMIN
 
 ### Avisos por e-mail
 
-Enviados pelo [Resend](https://resend.com) para `NOTIFICAR_EMAILS` (padrão `lucashenning@wearedux.com`):
+Enviados pelo SendGrid (`SENDGRID_API_KEY`) ou pelo [Resend](https://resend.com) (`RESEND_API_KEY`) para `NOTIFICAR_EMAILS` (padrão `lucashenning@wearedux.com`):
 
 1. **Novo acesso concedido**: quando o criador conclui o passo a passo e envia o formulário (convidou o vault@).
 2. **Acesso confirmado**: quando o status vira "Acesso confirmado", à mão ou por um teste aprovado.
 
-Sem `RESEND_API_KEY`, nada é enviado e o histórico registra isso. Com o remetente de teste `onboarding@resend.dev`, o Resend só entrega para o e-mail dono da conta; para outros destinos, verifique um domínio no Resend e use `EMAIL_REMETENTE`.
+Sem nenhuma das chaves, nada é enviado e o histórico registra isso. No SendGrid, `EMAIL_REMETENTE` precisa ser um remetente verificado (Settings › Sender Authentication). No Resend, o remetente de teste `onboarding@resend.dev` só entrega para o dono da conta.
 
 ## Rodar localmente
 
@@ -74,7 +74,7 @@ Sem `DATABASE_URL`, o app usa um banco **em memória** (só para desenvolvimento
    | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | sim | login do `/admin` |
    | `AUTH_SECRET` | sim | assina o cookie de sessão (`openssl rand -hex 32`) |
    | `ADMIN_URL` | recomendada | endereço do admin (callback do Google e links dos e-mails) |
-   | `RESEND_API_KEY` | recomendada | avisos por e-mail |
+   | `SENDGRID_API_KEY` (ou `RESEND_API_KEY`) | recomendada | avisos por e-mail |
    | `EMAIL_REMETENTE`, `NOTIFICAR_EMAILS` | não | remetente e destinatários dos avisos |
    | `HOST_TUTORIAL`, `URL_FORMULARIO` | não | subdomínio do tutorial |
    | `YOUTUBE_API_KEY` | recomendada | busca de canais (YouTube Data API v3) |

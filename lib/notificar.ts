@@ -1,13 +1,62 @@
 import type { Solicitacao } from "./types";
 
 /**
- * Avisos por e-mail para a equipe, enviados pela API do Resend (sem dependência extra).
- * Sem RESEND_API_KEY o app segue funcionando e só registra no log que não avisou.
+ * Avisos por e-mail para a equipe, pela API do SendGrid (SENDGRID_API_KEY) ou do Resend
+ * (RESEND_API_KEY), sem dependência extra. Sem nenhuma das duas, o app segue funcionando
+ * e só registra no log que não avisou.
  */
 const PADRAO_DESTINO = "lucashenning@wearedux.com";
 
 export function emailConfigurado() {
-  return !!process.env.RESEND_API_KEY;
+  return !!(process.env.SENDGRID_API_KEY || process.env.RESEND_API_KEY);
+}
+
+/** "Nome <email@dominio>" ou só "email@dominio". */
+function remetente(padrao: string) {
+  const v = (process.env.EMAIL_REMETENTE || padrao).trim();
+  const m = v.match(/^(.*)<([^>]+)>$/);
+  return m ? { name: m[1].trim().replace(/^"|"$/g, ""), email: m[2].trim() } : { email: v };
+}
+
+async function viaSendgrid(chave: string, assunto: string, html: string, texto: string) {
+  const de = remetente("");
+  if (!de.email) {
+    console.error("SendGrid: defina EMAIL_REMETENTE com um remetente verificado no SendGrid.");
+    return false;
+  }
+  const r = await fetch("https://api.sendgrid.com/v3/mail/send", {
+    method: "POST",
+    headers: { Authorization: `Bearer ${chave}`, "Content-Type": "application/json" },
+    body: JSON.stringify({
+      personalizations: [{ to: destinatarios().map((email) => ({ email })) }],
+      from: de,
+      subject: assunto,
+      content: [
+        { type: "text/plain", value: texto },
+        { type: "text/html", value: html },
+      ],
+    }),
+    cache: "no-store",
+  });
+  if (!r.ok) console.error("Falha ao enviar aviso pelo SendGrid", r.status, (await r.text()).slice(0, 300));
+  return r.ok;
+}
+
+async function viaResend(chave: string, assunto: string, html: string, texto: string) {
+  const r = await fetch("https://api.resend.com/emails", {
+    method: "POST",
+    headers: { Authorization: `Bearer ${chave}`, "Content-Type": "application/json" },
+    body: JSON.stringify({
+      from: process.env.EMAIL_REMETENTE || "ANTI Avaliação <onboarding@resend.dev>",
+      to: destinatarios(),
+      subject: assunto,
+      html,
+      text: texto,
+    }),
+    cache: "no-store",
+  });
+  if (!r.ok) console.error("Falha ao enviar aviso pelo Resend", r.status, (await r.text()).slice(0, 300));
+  return r.ok;
 }
 
 function destinatarios(): string[] {
@@ -24,9 +73,10 @@ export function alvoDe(s: Pick<Solicitacao, "tipo" | "network" | "canais">) {
 }
 
 async function enviar(assunto: string, linhas: [string, string][], chamada: string): Promise<boolean> {
-  const chave = process.env.RESEND_API_KEY;
-  if (!chave) {
-    console.warn(`Aviso por e-mail não enviado (RESEND_API_KEY ausente): ${assunto}`);
+  const sendgrid = process.env.SENDGRID_API_KEY;
+  const resend = process.env.RESEND_API_KEY;
+  if (!sendgrid && !resend) {
+    console.warn(`Aviso por e-mail não enviado (SENDGRID_API_KEY/RESEND_API_KEY ausentes): ${assunto}`);
     return false;
   }
   const base = process.env.ADMIN_URL?.replace(/\/$/, "");
@@ -38,23 +88,7 @@ ${base ? `<p><a href="${esc(base)}/admin">Abrir a área administrativa</a></p>` 
   const texto = `${chamada}\n\n${linhas.map(([k, v]) => `${k}: ${v || "—"}`).join("\n")}${base ? `\n\n${base}/admin` : ""}`;
 
   try {
-    const r = await fetch("https://api.resend.com/emails", {
-      method: "POST",
-      headers: { Authorization: `Bearer ${chave}`, "Content-Type": "application/json" },
-      body: JSON.stringify({
-        from: process.env.EMAIL_REMETENTE || "ANTI Avaliação <onboarding@resend.dev>",
-        to: destinatarios(),
-        subject: assunto,
-        html,
-        text: texto,
-      }),
-      cache: "no-store",
-    });
-    if (!r.ok) {
-      console.error("Falha ao enviar aviso por e-mail", r.status, (await r.text()).slice(0, 300));
-      return false;
-    }
-    return true;
+    return sendgrid ? await viaSendgrid(sendgrid, assunto, html, texto) : await viaResend(resend!, assunto, html, texto);
   } catch (e) {
     console.error("Falha ao enviar aviso por e-mail", e);
     return false;
