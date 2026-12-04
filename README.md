@@ -36,10 +36,10 @@ Nos dois casos: Vercel › Settings › Domains › adicionar o domínio e criar
 
 Portal para o cliente mandar os dados e documentos da abertura de conta. Os campos, as listas de opções, as instruções e as regras são as mesmas do cadastro da plataforma parceira (PJ e PF).
 
-- **Começo:** tipo (PJ/PF), CNPJ ou CPF, nome e e-mail. O cadastro é da dupla documento + e-mail.
+- **Só pessoa jurídica.** Começo: CNPJ, nome e e-mail. O cadastro é da dupla documento + e-mail.
 - **Envio em partes:** salva sozinho a cada alteração; campos inválidos aparecem com erro e não são gravados. Para voltar, a pessoa pede de novo com o mesmo documento e e-mail e recebe um **link pessoal por e-mail** (o anterior deixa de valer). O CNPJ sozinho não dá acesso a nada.
 - **Seções PJ:** Empresa, Perfil e operações, Endereço da sede, Sócios e administradores (lista, PF/empresa brasileira/empresa americana), Declarações (PEP), Documentos.
-- **Seções PF:** Dados pessoais, Perfil financeiro (com PEP), Endereço residencial, Documentos.
+- O cadastro de PF continua no código (`lib/conta/campos.ts`), mas está desligado na API e na tela.
 - **Documentos:** PDF, JPG ou PNG até 20 MB (selfie só imagem), um por sócio quando é o caso. O arquivo vai do navegador direto para o Drive (upload resumable), sem passar pela Vercel.
 - **Google Drive do vault@:** dentro da pasta `DRIVE_PASTA_ID`, uma subpasta por cadastro (`PJ · CNPJ · Razão social`) com `README.md` (o que foi enviado e o que falta), `dados.json` e os documentos. Tudo é reescrito a cada salvamento.
 - **Enviar para análise:** só com tudo preenchido; avisa a equipe por e-mail.

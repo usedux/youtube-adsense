@@ -14,7 +14,9 @@ import { enviarLinkCadastro } from "@/lib/notificar";
 export async function POST(req: NextRequest) {
   const b = ((await req.json().catch(() => null)) ?? {}) as Record<string, unknown>;
   if (b.site) return NextResponse.json({ ok: true }); // isca para robôs
-  const tipo = b.tipo === "pf" ? "pf" : "pj";
+  // Só pessoa jurídica por enquanto (o cadastro de PF continua no código, desligado).
+  if (b.tipo === "pf") return NextResponse.json({ erro: "O cadastro é só para empresas (CNPJ)." }, { status: 422 });
+  const tipo = "pj" as "pj" | "pf";
   const documento = soDigitos(String(b.documento ?? ""));
   const email = String(b.email ?? "").trim().toLowerCase();
   const nome = String(b.nome ?? "").trim().slice(0, 160) || null;

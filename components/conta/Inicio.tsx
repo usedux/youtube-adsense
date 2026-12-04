@@ -6,7 +6,8 @@ import { mascarar } from "./Mascaras";
 
 /** Começo do cadastro: tipo, CNPJ/CPF, nome e e-mail. O link para continuar vai por e-mail. */
 export function Inicio() {
-  const [tipo, setTipo] = useState<"pj" | "pf">("pj");
+  // Só pessoa jurídica por enquanto.
+  const tipo = "pj" as "pj" | "pf";
   const [documento, setDocumento] = useState("");
   const [nome, setNome] = useState("");
   const [email, setEmail] = useState("");
@@ -49,15 +50,6 @@ export function Inicio() {
       <div className="eyebrow">Abertura de conta</div>
       <h1>Cadastro para abertura da sua conta</h1>
       <p className="lead">Comece pelo {tipo === "pj" ? "CNPJ da empresa" : "seu CPF"}. Dá para salvar e voltar depois: o link para continuar fica no seu e-mail.</p>
-
-      <div className="seg" role="group" aria-label="Tipo de cadastro">
-        <button type="button" aria-pressed={tipo === "pj"} onClick={() => { setTipo("pj"); setDocumento(""); }}>
-          <b>Pessoa jurídica</b><span>Empresa com CNPJ</span>
-        </button>
-        <button type="button" aria-pressed={tipo === "pf"} onClick={() => { setTipo("pf"); setDocumento(""); }}>
-          <b>Pessoa física</b><span>Em seu próprio nome</span>
-        </button>
-      </div>
 
       <div className="field">
         <label className="lbl" htmlFor="doc">{tipo === "pj" ? "CNPJ da empresa" : "Seu CPF"}</label>
