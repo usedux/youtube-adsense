@@ -122,7 +122,7 @@ export function Cadastro({ token }: { token: string }) {
       <div className="col">
         <h1>Não encontramos este cadastro</h1>
         <div className="note warn"><IconWarn /><span>{erroCarga} Se você pediu um link novo, use o mais recente do seu e-mail.</span></div>
-        <div className="btns"><a className="btn p" href="/conta">Pedir um link novo</a></div>
+        <div className="btns"><a className="btn p" href="/cnpj-forms-account">Pedir um link novo</a></div>
       </div>
     );
   }

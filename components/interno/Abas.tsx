@@ -6,7 +6,7 @@ function linksPublicos() {
   return {
     formulario: process.env.URL_FORMULARIO || "/",
     tutorial: tutorialHost ? `https://${tutorialHost}` : "/tutorial",
-    conta: (process.env.HOST_CONTA ?? "").split(",")[0]?.trim() ? `https://${(process.env.HOST_CONTA ?? "").split(",")[0].trim()}` : "/conta",
+    conta: (process.env.HOST_CONTA ?? "").split(",")[0]?.trim() ? `https://${(process.env.HOST_CONTA ?? "").split(",")[0].trim()}` : "/cnpj-forms-account",
   };
 }
 

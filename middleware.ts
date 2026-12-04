@@ -4,7 +4,7 @@ import { COOKIE_ADMIN, lerSessao } from "@/lib/auth";
 /**
  * 1. Subdomínios: no host do tutorial (HOST_TUTORIAL), a raiz mostra só o passo a passo.
  *    No host do formulário (HOST_FORMULARIO), a raiz é o fluxo completo, como antes.
- *    No host da abertura de conta (HOST_CONTA), a raiz é o portal de cadastro (/conta).
+ *    No host da abertura de conta (HOST_CONTA), a raiz é o portal de cadastro (/cnpj-forms-account).
  * 2. Área /admin e APIs internas: só com sessão do login Google (conta DUX).
  */
 const hosts = (v?: string) => (v ?? "").split(",").map((h) => h.trim().toLowerCase()).filter(Boolean);
@@ -17,9 +17,9 @@ export async function middleware(req: NextRequest) {
 
   // Host da abertura de conta: só o portal de cadastro e as APIs dele.
   if (naConta) {
-    if (pathname === "/") return NextResponse.rewrite(new URL("/conta", req.url));
-    if (pathname.startsWith("/c/")) return NextResponse.rewrite(new URL(`/conta${pathname}`, req.url));
-    if (pathname.startsWith("/api/conta/") || pathname.startsWith("/conta") || /\.(png|svg|ico|txt)$/.test(pathname)) return NextResponse.next();
+    if (pathname === "/") return NextResponse.rewrite(new URL("/cnpj-forms-account", req.url));
+    if (pathname.startsWith("/c/")) return NextResponse.rewrite(new URL(`/cnpj-forms-account${pathname}`, req.url));
+    if (pathname.startsWith("/api/conta/") || pathname.startsWith("/cnpj-forms-account") || /\.(png|svg|ico|txt)$/.test(pathname)) return NextResponse.next();
     return new NextResponse("Não encontrado", { status: 404 });
   }
 

@@ -32,7 +32,7 @@ O mesmo deploy atende dois endereços:
 
 Nos dois casos: Vercel › Settings › Domains › adicionar o domínio e criar o CNAME indicado no DNS. `URL_FORMULARIO` faz o botão do fim do tutorial apontar para o formulário.
 
-## Abertura de conta (`/conta`, subdomínio `HOST_CONTA`)
+## Abertura de conta (`/cnpj-forms-account`)
 
 Portal para o cliente mandar os dados e documentos da abertura de conta. Os campos, as listas de opções, as instruções e as regras são as mesmas do cadastro da plataforma parceira (PJ e PF).
 
@@ -94,7 +94,8 @@ Sem `DATABASE_URL`, o app usa um banco **em memória** (só para desenvolvimento
    | `SENDGRID_API_KEY` (ou `RESEND_API_KEY`) | recomendada | avisos por e-mail |
    | `EMAIL_REMETENTE`, `NOTIFICAR_EMAILS` | não | remetente e destinatários dos avisos |
    | `HOST_TUTORIAL`, `URL_FORMULARIO` | não | subdomínio do tutorial |
-   | `HOST_CONTA` | não | subdomínio da abertura de conta |
+   | `URL_CONTA` | não | endereço do portal nos links por e-mail (padrão: o endereço de onde a pessoa abriu + `/cnpj-forms-account`) |
+   | `HOST_CONTA` | não | host próprio para o portal, se um dia quiserem um subdomínio |
    | `DRIVE_PASTA_ID`, `DRIVE_CONTA` | não | pasta e conta do Drive dos cadastros (padrões no `.env.example`) |
    | `YOUTUBE_API_KEY` | recomendada | busca de canais (YouTube Data API v3) |
    | `ADMIN_DOMINIOS` | não | domínios liberados no admin (padrão `wearedux.com`) |
@@ -120,6 +121,7 @@ Google Cloud Console › crie/escolha um projeto › APIs e serviços › Biblio
 app/
   page.tsx                  fluxo do criador
   tutorial/                 tutorial avulso
+  cnpj-forms-account/       abertura de conta (PJ)
   admin/                    área administrativa (login Google + página)
   interno/                  redireciona para /admin
   api/auth/*                login e logout com Google
