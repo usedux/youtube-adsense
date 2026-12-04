@@ -32,6 +32,21 @@ O mesmo deploy atende dois endereços:
 
 Nos dois casos: Vercel › Settings › Domains › adicionar o domínio e criar o CNAME indicado no DNS. `URL_FORMULARIO` faz o botão do fim do tutorial apontar para o formulário.
 
+## Abertura de conta (`/conta`, subdomínio `HOST_CONTA`)
+
+Portal para o cliente mandar os dados e documentos da abertura de conta. Os campos, as listas de opções, as instruções e as regras são as mesmas do cadastro da plataforma parceira (PJ e PF).
+
+- **Começo:** tipo (PJ/PF), CNPJ ou CPF, nome e e-mail. O cadastro é da dupla documento + e-mail.
+- **Envio em partes:** salva sozinho a cada alteração; campos inválidos aparecem com erro e não são gravados. Para voltar, a pessoa pede de novo com o mesmo documento e e-mail e recebe um **link pessoal por e-mail** (o anterior deixa de valer). O CNPJ sozinho não dá acesso a nada.
+- **Seções PJ:** Empresa, Perfil e operações, Endereço da sede, Sócios e administradores (lista, PF/empresa brasileira/empresa americana), Declarações (PEP), Documentos.
+- **Seções PF:** Dados pessoais, Perfil financeiro (com PEP), Endereço residencial, Documentos.
+- **Documentos:** PDF, JPG ou PNG até 20 MB (selfie só imagem), um por sócio quando é o caso. O arquivo vai do navegador direto para o Drive (upload resumable), sem passar pela Vercel.
+- **Google Drive do vault@:** dentro da pasta `DRIVE_PASTA_ID`, uma subpasta por cadastro (`PJ · CNPJ · Razão social`) com `README.md` (o que foi enviado e o que falta), `dados.json` e os documentos. Tudo é reescrito a cada salvamento.
+- **Enviar para análise:** só com tudo preenchido; avisa a equipe por e-mail.
+- **Admin › Abertura de conta:** conectar o Drive (entrar como vault@), lista de cadastros com % preenchido, o que falta, link da pasta e status (Em preenchimento, Enviado para análise, Em análise, Pendências, Conta aberta, Recusado). "Pendências" reabre para a pessoa corrigir.
+
+Configuração: adicione `https://<endereco-do-admin>/api/drive/callback` aos URIs de redirecionamento do ID do cliente OAuth, compartilhe a pasta do Drive com o vault@ como Editor, e clique em **Conectar Drive do vault@** no admin.
+
 ## Área administrativa (`/admin`)
 
 Login com Google, só para contas `@wearedux.com` (configurável em `ADMIN_DOMINIOS`) **e só para quem tem acesso**: os donos (`ADMIN_EMAILS`, padrão `lucashenning@wearedux.com`) e quem foi convidado na sub-aba **Equipe** (`/admin/equipe`). O convite manda um e-mail com o link; remover o acesso vale na hora, mesmo com a sessão aberta. O app confere o domínio do Workspace (`hd`) e o e-mail verificado no retorno do Google; o cookie de sessão é assinado (`AUTH_SECRET`) e vale 12 h. `/interno` redireciona para cá.
@@ -79,6 +94,8 @@ Sem `DATABASE_URL`, o app usa um banco **em memória** (só para desenvolvimento
    | `SENDGRID_API_KEY` (ou `RESEND_API_KEY`) | recomendada | avisos por e-mail |
    | `EMAIL_REMETENTE`, `NOTIFICAR_EMAILS` | não | remetente e destinatários dos avisos |
    | `HOST_TUTORIAL`, `URL_FORMULARIO` | não | subdomínio do tutorial |
+   | `HOST_CONTA` | não | subdomínio da abertura de conta |
+   | `DRIVE_PASTA_ID`, `DRIVE_CONTA` | não | pasta e conta do Drive dos cadastros (padrões no `.env.example`) |
    | `YOUTUBE_API_KEY` | recomendada | busca de canais (YouTube Data API v3) |
    | `ADMIN_DOMINIOS` | não | domínios liberados no admin (padrão `wearedux.com`) |
    | `ADMIN_EMAILS` | não | donos do admin, separados por vírgula (padrão `lucashenning@wearedux.com`) |

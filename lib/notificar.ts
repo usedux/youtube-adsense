@@ -80,12 +80,13 @@ async function enviar(assunto: string, linhas: [string, string][], chamada: stri
     return false;
   }
   const base = process.env.ADMIN_URL?.replace(/\/$/, "");
+  const href = caminho.startsWith("http") ? caminho : base ? `${base}${caminho}` : null;
   const tabela = linhas.map(([k, v]) => `<tr><td style="padding:4px 12px 4px 0;color:#666">${esc(k)}</td><td style="padding:4px 0"><b>${esc(v || "—")}</b></td></tr>`).join("");
   const html = `<div style="font-family:Inter,Arial,sans-serif;font-size:14px;color:#111">
 <p>${esc(chamada)}</p><table>${tabela}</table>
-${base ? `<p><a href="${esc(base)}${caminho}">${esc(rotuloLink)}</a></p>` : ""}
+${href ? `<p><a href="${esc(href)}">${esc(rotuloLink)}</a></p>` : ""}
 <p style="color:#888;font-size:12px">Aviso automático da Avaliação de Canal ANTI.</p></div>`;
-  const texto = `${chamada}\n\n${linhas.map(([k, v]) => `${k}: ${v || "—"}`).join("\n")}${base ? `\n\n${base}${caminho}` : ""}`;
+  const texto = `${chamada}\n\n${linhas.map(([k, v]) => `${k}: ${v || "—"}`).join("\n")}${href ? `\n\n${href}` : ""}`;
 
   try {
     return sendgrid ? await viaSendgrid(sendgrid, para, assunto, html, texto) : await viaResend(resend!, para, assunto, html, texto);
@@ -125,5 +126,31 @@ export function enviarConviteAdmin(email: string, por: string | null) {
     [email],
     "Entrar no admin",
     "/admin/login",
+  );
+}
+
+/** Link pessoal para a pessoa continuar o cadastro de abertura de conta. */
+export function enviarLinkCadastro(email: string, link: string, documento: string, novo: boolean) {
+  return enviar(
+    novo ? "Seu cadastro de abertura de conta na ANTI" : "Seu link para continuar o cadastro na ANTI",
+    [["Cadastro", documento]],
+    novo
+      ? "Seu cadastro foi criado. Use o link abaixo para preencher e enviar os documentos: dá para salvar e voltar quando quiser. Não compartilhe este link."
+      : "Aqui está o link para continuar o seu cadastro. O link anterior deixou de valer. Não compartilhe este link.",
+    [email],
+    "Continuar o cadastro",
+    link,
+  );
+}
+
+/** Aviso para a equipe quando alguém envia o cadastro para análise. */
+export function avisarCadastroEnviado(documento: string, nome: string, pct: number, pasta: string | null) {
+  return enviar(
+    `Cadastro de abertura de conta enviado: ${nome || documento}`,
+    [["Documento", documento], ["Nome", nome || "—"], ["Preenchido", `${pct}%`], ["Pasta no Drive", pasta ?? "Drive não conectado"]],
+    "Um cadastro de abertura de conta foi enviado para análise.",
+    undefined,
+    "Abrir no admin",
+    "/admin/conta",
   );
 }

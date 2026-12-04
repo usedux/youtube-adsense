@@ -4,6 +4,7 @@ import { COOKIE_ADMIN, lerSessao } from "@/lib/auth";
 /**
  * 1. Subdomínios: no host do tutorial (HOST_TUTORIAL), a raiz mostra só o passo a passo.
  *    No host do formulário (HOST_FORMULARIO), a raiz é o fluxo completo, como antes.
+ *    No host da abertura de conta (HOST_CONTA), a raiz é o portal de cadastro (/conta).
  * 2. Área /admin e APIs internas: só com sessão do login Google (conta DUX).
  */
 const hosts = (v?: string) => (v ?? "").split(",").map((h) => h.trim().toLowerCase()).filter(Boolean);
@@ -12,6 +13,15 @@ export async function middleware(req: NextRequest) {
   const { pathname } = req.nextUrl;
   const host = (req.headers.get("host") ?? "").toLowerCase().split(":")[0];
   const noTutorial = hosts(process.env.HOST_TUTORIAL).includes(host);
+  const naConta = hosts(process.env.HOST_CONTA).includes(host);
+
+  // Host da abertura de conta: só o portal de cadastro e as APIs dele.
+  if (naConta) {
+    if (pathname === "/") return NextResponse.rewrite(new URL("/conta", req.url));
+    if (pathname.startsWith("/c/")) return NextResponse.rewrite(new URL(`/conta${pathname}`, req.url));
+    if (pathname.startsWith("/api/conta/") || pathname.startsWith("/conta") || /\.(png|svg|ico|txt)$/.test(pathname)) return NextResponse.next();
+    return new NextResponse("Não encontrado", { status: 404 });
+  }
 
   // Host do tutorial: só o passo a passo. Formulário e admin ficam nos outros endereços.
   if (noTutorial) {
@@ -25,7 +35,8 @@ export async function middleware(req: NextRequest) {
 
   const protegido =
     (pathname.startsWith("/admin") && pathname !== "/admin/login") ||
-    (pathname.startsWith("/api/interno/") && pathname !== "/api/interno/login" && pathname !== "/api/interno/logout");
+    (pathname.startsWith("/api/interno/") && pathname !== "/api/interno/login" && pathname !== "/api/interno/logout") ||
+    pathname.startsWith("/api/drive/");
   if (!protegido) return NextResponse.next();
 
   const usuario = await lerSessao(req.cookies.get(COOKIE_ADMIN)?.value);
