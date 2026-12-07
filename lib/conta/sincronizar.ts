@@ -3,9 +3,15 @@ import { contaStore, type Cadastro } from "./store";
 import { formatarDocumento, nomeSocio, progresso } from "./valida";
 import { criarPasta, driveConectado, gravarTexto, linkArquivo, pastaRaiz, renomear } from "../drive";
 
+/** Nome da pasta no Drive: "CNPJ - e-mail" (um cadastro por CNPJ + e-mail de quem começou). */
 export function nomePasta(c: Cadastro) {
+  return `${formatarDocumento(c.tipo, c.documento)} - ${c.email}`;
+}
+
+/** Título do README: a pasta mais a razão social, quando já informada. */
+function tituloReadme(c: Cadastro) {
   const nome = c.tipo === "pj" ? c.dados.secoes.empresa?.razaoSocial : c.dados.secoes.pessoais?.nome;
-  return `${c.tipo.toUpperCase()} · ${formatarDocumento(c.tipo, c.documento)}${nome ? ` · ${nome}` : ""}`;
+  return `${nomePasta(c)}${nome ? ` · ${nome}` : ""}`;
 }
 
 const fmt = (v: unknown) => (Array.isArray(v) ? v.join(", ") : String(v ?? "")).replace(/\n/g, " ");
@@ -15,7 +21,7 @@ const dataBr = (iso: string) => new Date(iso).toLocaleString("pt-BR", { timeZone
 export function gerarReadme(c: Cadastro) {
   const p = progresso(c.tipo, c.dados, c.documentos);
   const l: string[] = [];
-  l.push(`# ${nomePasta(c)}`, "");
+  l.push(`# ${tituloReadme(c)}`, "");
   l.push(`- **Tipo:** ${c.tipo === "pj" ? "Pessoa jurídica" : "Pessoa física"}`);
   l.push(`- **Status:** ${c.status}`);
   l.push(`- **Preenchido:** ${p.pct}%`);

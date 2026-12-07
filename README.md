@@ -41,7 +41,7 @@ Portal para o cliente mandar os dados e documentos da abertura de conta. Os camp
 - **Seções PJ:** Empresa, Perfil e operações, Endereço da sede, Sócios e administradores (lista, PF/empresa brasileira/empresa americana), Declarações (PEP), Documentos.
 - O cadastro de PF continua no código (`lib/conta/campos.ts`), mas está desligado na API e na tela.
 - **Documentos:** PDF, JPG ou PNG até 20 MB (selfie só imagem), um por sócio quando é o caso. O arquivo vai do navegador direto para o Drive (upload resumable), sem passar pela Vercel.
-- **Google Drive do vault@:** dentro da pasta `DRIVE_PASTA_ID`, uma subpasta por cadastro (`PJ · CNPJ · Razão social`) com `README.md` (o que foi enviado e o que falta), `dados.json` e os documentos. Tudo é reescrito a cada salvamento.
+- **Google Drive do vault@:** dentro da pasta `DRIVE_PASTA_ID`, uma subpasta por cadastro com o nome `CNPJ - e-mail` (ex.: `12.345.678/0001-90 - marcos@empresa.com.br`) com `README.md` (o que foi enviado e o que falta), `dados.json` e os documentos. Tudo é reescrito a cada salvamento.
 - **Enviar para análise:** só com tudo preenchido; avisa a equipe por e-mail.
 - **Admin › Abertura de conta:** conectar o Drive (entrar como vault@), lista de cadastros com % preenchido, o que falta, link da pasta e status (Em preenchimento, Enviado para análise, Em análise, Pendências, Conta aberta, Recusado). "Pendências" reabre para a pessoa corrigir.
 
