@@ -1,0 +1,25 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; overflow: hidden; }
+    #intro-copy { position: absolute; left: 0; right: 0; top: 560px; text-align: center; }
+    #intro-eyebrow { font: 500 30px/1 "Roboto Mono", monospace; letter-spacing: 0.1em; text-transform: uppercase; color: #e9fc00; }
+    #intro-title { margin-top: 26px; font: 600 84px/1.05 "IBM Plex Sans", sans-serif; letter-spacing: -0.02em; color: #fff; white-space: nowrap; }
+    #intro-line { margin-top: 28px; font: 400 34px/1.3 "Inter", sans-serif; color: rgba(243, 243, 243, 0.72); }
+  </style>
+  <div id="root" data-composition-variables='[{"id": "eyebrow", "type": "string", "label": "Eyebrow", "default": "Avaliação de canal"}, {"id": "title", "type": "string", "label": "Título", "default": "Receita do YouTube, proposta da ANTI"}, {"id": "line", "type": "string", "label": "Linha", "default": "O passo a passo do criador"}]' data-composition-id="intro" data-width="1920" data-height="1080">
+    <div id="intro-copy">
+      <div id="intro-eyebrow" data-var-text="eyebrow">Avaliação de canal</div>
+      <div id="intro-title" data-var-text="title">Receita do YouTube, proposta da ANTI</div>
+      <div id="intro-line" data-var-text="line">O passo a passo do criador</div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#intro-eyebrow", { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.3, ease: "power2.out" }, 2.7);
+    tl.fromTo("#intro-title", { opacity: 0, y: 24, filter: "blur(8px)" }, { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.4, ease: "expo.out" }, 2.8);
+    tl.fromTo("#intro-line", { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.3, ease: "power2.out" }, 3.0);
+    tl.to("#intro-copy", { opacity: 0, y: -16, duration: 0.4, ease: "power2.in" }, 4.95);
+    window.__timelines = window.__timelines || {};
+    window.__timelines["intro"] = tl;
+  </script>
+</template>
