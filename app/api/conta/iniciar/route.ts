@@ -1,4 +1,5 @@
-import { NextResponse, type NextRequest } from "next/server";
+import { after, NextResponse, type NextRequest } from "next/server";
+import { avisarSlack, linkAdmin } from "@/lib/slack";
 import { linkCadastro } from "@/lib/conta/acesso";
 import { contaStore } from "@/lib/conta/store";
 import { sincronizarDrive } from "@/lib/conta/sincronizar";
@@ -39,7 +40,16 @@ export async function POST(req: NextRequest) {
   let c = await store.criar({ tipo, documento, email, nomeContato: nome, tokenHash: await hashToken(token) });
   if (tipo === "pj") c = await store.salvar(c.id, { dados: { secoes: { empresa: { cnpj: fmt } }, socios: [] } });
   else c = await store.salvar(c.id, { dados: { secoes: { pessoais: { cpf: fmt, email, ...(nome ? { nome } : {}) } }, socios: [] } });
-  await sincronizarDrive(c);
+  c = await sincronizarDrive(c);
+  const pasta = c.driveFolderId ? `https://drive.google.com/drive/folders/${c.driveFolderId}` : null;
+  after(() =>
+    avisarSlack({
+      titulo: "📝 Novo cadastro de abertura de conta",
+      texto: "Alguém começou o formulário de abertura de conta (status: Em preenchimento).",
+      campos: [["CNPJ", fmt], ["Contato", `${nome ?? "—"} · ${email}`], ["Pasta no Drive", pasta ?? "Drive não conectado"]],
+      link: linkAdmin("/admin/conta"),
+    }),
+  );
   const enviado = await enviarLinkCadastro(email, linkCadastro(req, token), fmt, true);
   // Cadastro novo: quem acabou de criar já pode seguir direto (o link também vai por e-mail).
   return NextResponse.json({ ok: true, enviado, link: linkCadastro(req, token) }, { status: 201 });

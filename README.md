@@ -47,6 +47,17 @@ Portal para o cliente mandar os dados e documentos da abertura de conta. Os camp
 
 Configuração: adicione `https://<endereco-do-admin>/api/drive/callback` aos URIs de redirecionamento do ID do cliente OAuth, compartilhe a pasta do Drive com o vault@ como Editor, e clique em **Conectar Drive do vault@** no admin.
 
+## Avisos no Slack
+
+Com `SLACK_WEBHOOK_URL` (Incoming Webhook do canal **#alert-youtube-adsense-connection**), o app posta:
+
+- 🔑 **Novo acesso concedido ao vault@**: o criador concluiu o passo a passo e enviou o formulário da avaliação.
+- ✅ **Acesso confirmado no vault@**: status "Acesso confirmado" no admin (à mão ou por teste aprovado).
+- 📝 **Novo cadastro de abertura de conta**: alguém começou o formulário em `/cnpj-forms-account`, qualquer que seja o status.
+- 📨 **Cadastro de abertura de conta enviado para análise**.
+
+Cada aviso traz os dados principais e o botão "Abrir no admin" (precisa de `ADMIN_URL`).
+
 ## Área administrativa (`/admin`)
 
 Login com Google, só para contas `@wearedux.com` (configurável em `ADMIN_DOMINIOS`) **e só para quem tem acesso**: os donos (`ADMIN_EMAILS`, padrão `lucashenning@wearedux.com`) e quem foi convidado na sub-aba **Equipe** (`/admin/equipe`). O convite manda um e-mail com o link; remover o acesso vale na hora, mesmo com a sessão aberta. O app confere o domínio do Workspace (`hd`) e o e-mail verificado no retorno do Google; o cookie de sessão é assinado (`AUTH_SECRET`) e vale 12 h. `/interno` redireciona para cá.
@@ -92,6 +103,7 @@ Sem `DATABASE_URL`, o app usa um banco **em memória** (só para desenvolvimento
    | `AUTH_SECRET` | sim | assina o cookie de sessão (`openssl rand -hex 32`) |
    | `ADMIN_URL` | recomendada | endereço do admin (callback do Google e links dos e-mails) |
    | `SENDGRID_API_KEY` (ou `RESEND_API_KEY`) | recomendada | avisos por e-mail |
+   | `SLACK_WEBHOOK_URL` | recomendada | avisos no canal #alert-youtube-adsense-connection |
    | `EMAIL_REMETENTE`, `NOTIFICAR_EMAILS` | não | remetente e destinatários dos avisos |
    | `HOST_TUTORIAL`, `URL_FORMULARIO` | não | subdomínio do tutorial |
    | `URL_CONTA` | não | endereço do portal nos links por e-mail (padrão: o endereço de onde a pessoa abriu + `/cnpj-forms-account`) |
