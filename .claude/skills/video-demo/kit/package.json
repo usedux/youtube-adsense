@@ -1,0 +1,17 @@
+{
+  "name": "youtube-adsense-demo",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "npx --yes hyperframes@0.9.67 preview",
+    "check": "npx --yes hyperframes@0.9.67 check",
+    "render": "npx --yes hyperframes@0.9.67 render",
+    "publish": "npx --yes hyperframes@0.9.67 publish",
+    "take": "node capture/take.mjs take",
+    "dry": "node capture/take.mjs dry",
+    "build": "python3 build.py"
+  },
+  "devDependencies": {
+    "playwright": "1.62.1"
+  }
+}
